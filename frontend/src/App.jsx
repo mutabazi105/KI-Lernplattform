@@ -1,12 +1,7 @@
 import React from 'react';
 import './style.css';
+import { questions } from './data/questions';
 
-const questions=[
- {topic:'React',q:'Welche Aussagen über React sind richtig?',a:['Komponenten sind wiederverwendbar.','State kann sich ändern.','React ist eine SQL-Datenbank.','JSX ist eine Auszeichnungssyntax.'],correct:[0,1,3],why:'React verwendet wiederverwendbare Komponenten. State beschreibt veränderliche Daten. JSX erlaubt eine deklarative Beschreibung der Oberfläche. React ist keine Datenbank.'},
- {topic:'React',q:'Welcher Hook verwaltet lokalen Zustand?',a:['useState','useEffect','useRef','useMemo'],correct:[0],why:'useState stellt einen Zustand und eine Funktion zu seiner Aktualisierung bereit.'},
- {topic:'Python',q:'Welche Datentypen sind veränderbar?',a:['list','tuple','dict','str'],correct:[0,2],why:'Listen und Dictionaries können verändert werden. Tupel und Strings sind unveränderlich.'},
- {topic:'SQL',q:'Welche Anweisung liest Datensätze?',a:['INSERT','SELECT','DELETE','UPDATE'],correct:[1],why:'SELECT liest Daten; INSERT, DELETE und UPDATE verändern Daten.'}
-];
 const titles={login:'Anmelden',register:'Registrieren',dashboard:'Dashboard',quiz:'Quiz',feedback:'KI-Feedback',progress:'Lernfortschritt',history:'Lernverlauf',profile:'Profil',categories:'Themen',recommend:'Empfehlungen',resume:'Fortsetzen'};
 const themes=['#1264db','#087e91','#7040d9','#174fb4','#9c6b15'];
 const levels=['Genesis','Discovery','Intelligence','Mastery','Excellence'];
