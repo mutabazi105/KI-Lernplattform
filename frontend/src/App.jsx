@@ -4,6 +4,7 @@ import { questions } from './data/questions';
 import Robot from './components/Robot';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Quiz from './pages/Quiz';
 const titles={login:'Anmelden',register:'Registrieren',dashboard:'Dashboard',quiz:'Quiz',feedback:'KI-Feedback',progress:'Lernfortschritt',history:'Lernverlauf',profile:'Profil',categories:'Themen',recommend:'Empfehlungen',resume:'Fortsetzen'};
 const themes=['#1264db','#087e91','#7040d9','#174fb4','#9c6b15'];
 const levels=['Genesis','Discovery','Intelligence','Mastery','Excellence'];
@@ -47,7 +48,27 @@ class App extends React.Component{
 )}
  {(s.page==='dashboard'||s.page==='progress')&&<><p>{s.name?'Hallo, '+s.name+'!':'Dein Lernbegleiter entwickelt sich mit dir.'}</p><div className="metrics"><div><strong>{p}%</strong> Lernfortschritt</div><div><strong>{s.done.length}/{questions.length}</strong> Gemeisterte Fragen</div></div><div className="bar"><i style={{width:p+'%'}}/></div><p>Evolution: <b>{levels[level]}</b></p><p>Jede erstmals richtig beantwortete Frage aktiviert eine neue Evolutionsstufe.</p><button className="primary" onClick={()=>this.open('quiz')}>Lernen fortsetzen →</button><button className="textbutton" onClick={()=>this.open('history')}>Lernverlauf</button></>}
  {s.page==='categories'&&<div className="options">{['Alle','React','Python','SQL'].map(t=><button key={t} onClick={()=>this.setState({topic:t,index:questions.findIndex(q=>t==='Alle'||q.topic===t),selected:[],graded:false,page:'quiz'})}>{t} →</button>)}</div>}
- {(s.page==='quiz'||s.page==='resume')&&<><span className="eyebrow">{q.topic} · Frage {s.index+1}/{questions.length} · Mehrfachauswahl möglich</span><h3>{q.q}</h3><div className="options">{q.a.map((a,i)=><label key={i} className={'option '+(s.graded&&q.correct.includes(i)?'correct':'')}><input type="checkbox" checked={s.selected.includes(i)} disabled={s.graded} onChange={()=>this.setState({selected:s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i]})}/>{a}</label>)}</div>{s.graded?<><div className={'result '+(feedback.ok?'good':'bad')}><b>{feedback.ok?'Richtig!':'Noch nicht richtig.'}</b><p>{q.why}</p><small>Festes Beispiel-Feedback (kein LLM).</small></div><button className="primary" onClick={this.next}>Nächste Frage →</button></>:<button className="primary" disabled={!s.selected.length} onClick={this.grade}>Antwort überprüfen</button>}<button className="textbutton" onClick={this.close}>Quiz unterbrechen</button></>}
+{/* Eigenständige Quiz-Komponente */}
+{(s.page === 'quiz' || s.page === 'resume') && (
+    <Quiz
+        question={q}
+        index={s.index}
+        total={questions.length}
+        selected={s.selected}
+        graded={s.graded}
+        feedback={feedback}
+        onSelect={(i) => {
+            this.setState((prevState) => ({
+                selected: prevState.selected.includes(i)
+                    ? prevState.selected.filter(x => x !== i)
+                    : [...prevState.selected, i]
+            }));
+        }}
+        onGrade={this.grade}
+        onNext={this.next}
+        onClose={this.close}
+    />
+)}
  {s.page==='feedback'&&<>{feedback?<div className="result"><b>{feedback.ok?'Richtig':'Verbesserung möglich'}</b><p>{questions[feedback.index].why}</p><small>Beispieltext · LLM noch nicht angebunden.</small></div>:<p>Beantworte zuerst eine Frage.</p>}<button className="primary" onClick={()=>this.open('quiz')}>Zum Quiz</button></>}
  {s.page==='history'&&<>{s.history.length?s.history.slice().reverse().map((h,i)=><p className="history" key={i}>{questions[h.index].topic} · {h.ok?'Richtig':'Falsch'} · {new Date(h.date).toLocaleDateString('de-DE')}</p>):<p>Noch keine Lernergebnisse.</p>}</>}
  {s.page==='recommend'&&<><p>{s.done.length===questions.length?'Alle Demo-Fragen gemeistert.':'Übe als Nächstes '+questions.find((_,i)=>!s.done.includes(i)).topic+'.'}</p><button className="primary" onClick={()=>this.setState({index:Math.max(0,questions.findIndex((_,i)=>!s.done.includes(i))),selected:[],graded:false,page:'quiz'})}>Empfehlung starten</button></>}
