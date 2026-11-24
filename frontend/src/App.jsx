@@ -3,6 +3,7 @@ import './style.css';
 import { questions } from './data/questions';
 import Robot from './components/Robot';
 import Login from './pages/Login';
+import Register from './pages/Register';
 const titles={login:'Anmelden',register:'Registrieren',dashboard:'Dashboard',quiz:'Quiz',feedback:'KI-Feedback',progress:'Lernfortschritt',history:'Lernverlauf',profile:'Profil',categories:'Themen',recommend:'Empfehlungen',resume:'Fortsetzen'};
 const themes=['#1264db','#087e91','#7040d9','#174fb4','#9c6b15'];
 const levels=['Genesis','Discovery','Intelligence','Mastery','Excellence'];
@@ -32,7 +33,18 @@ class App extends React.Component{
         onRegister={() => this.open('register')}
     />
 )}
- {(s.page==='register')&&<form onSubmit={e=>{e.preventDefault();const d=new FormData(e.currentTarget);if(s.page==='register'&&d.get('password')!==d.get('confirm')){e.currentTarget.elements.confirm.setCustomValidity('Passwörter stimmen nicht überein.');e.currentTarget.reportValidity();return}this.setState({name:s.page==='register'?String(d.get('name')).trim():s.name||String(d.get('email')).split('@')[0],page:'dashboard'})}}><p>UI-Demo · Keine echte Anmeldung. Keine Passwörter werden gespeichert oder übertragen.</p>{s.page==='register'&&<label>Name<input name="name" required autoComplete="name"/></label>}<label>E-Mail<input name="email" type="email" required autoComplete="email"/></label><label>Passwort<input name="password" type="password" minLength="6" required autoComplete={s.page==='register'?'new-password':'current-password'}/></label>{s.page==='register'&&<label>Passwort bestätigen<input name="confirm" type="password" required onInput={e=>e.target.setCustomValidity('')}/></label>}<button className="primary">{titles[s.page]} (Demo)</button><button type="button" className="textbutton" onClick={()=>this.open(s.page==='login'?'register':'login')}>{s.page==='login'?'Konto erstellen':'Bereits registriert? Anmelden'}</button></form>}
+{/* Eigenständige Registrierungskomponente */}
+{s.page === 'register' && (
+    <Register
+        onRegister={({ name }) => {
+            this.setState({
+                name: name,
+                page: 'dashboard'
+            });
+        }}
+        onLogin={() => this.open('login')}
+    />
+)}
  {(s.page==='dashboard'||s.page==='progress')&&<><p>{s.name?'Hallo, '+s.name+'!':'Dein Lernbegleiter entwickelt sich mit dir.'}</p><div className="metrics"><div><strong>{p}%</strong> Lernfortschritt</div><div><strong>{s.done.length}/{questions.length}</strong> Gemeisterte Fragen</div></div><div className="bar"><i style={{width:p+'%'}}/></div><p>Evolution: <b>{levels[level]}</b></p><p>Jede erstmals richtig beantwortete Frage aktiviert eine neue Evolutionsstufe.</p><button className="primary" onClick={()=>this.open('quiz')}>Lernen fortsetzen →</button><button className="textbutton" onClick={()=>this.open('history')}>Lernverlauf</button></>}
  {s.page==='categories'&&<div className="options">{['Alle','React','Python','SQL'].map(t=><button key={t} onClick={()=>this.setState({topic:t,index:questions.findIndex(q=>t==='Alle'||q.topic===t),selected:[],graded:false,page:'quiz'})}>{t} →</button>)}</div>}
  {(s.page==='quiz'||s.page==='resume')&&<><span className="eyebrow">{q.topic} · Frage {s.index+1}/{questions.length} · Mehrfachauswahl möglich</span><h3>{q.q}</h3><div className="options">{q.a.map((a,i)=><label key={i} className={'option '+(s.graded&&q.correct.includes(i)?'correct':'')}><input type="checkbox" checked={s.selected.includes(i)} disabled={s.graded} onChange={()=>this.setState({selected:s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i]})}/>{a}</label>)}</div>{s.graded?<><div className={'result '+(feedback.ok?'good':'bad')}><b>{feedback.ok?'Richtig!':'Noch nicht richtig.'}</b><p>{q.why}</p><small>Festes Beispiel-Feedback (kein LLM).</small></div><button className="primary" onClick={this.next}>Nächste Frage →</button></>:<button className="primary" disabled={!s.selected.length} onClick={this.grade}>Antwort überprüfen</button>}<button className="textbutton" onClick={this.close}>Quiz unterbrechen</button></>}
