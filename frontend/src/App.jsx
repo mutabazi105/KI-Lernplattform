@@ -1,10 +1,16 @@
-import React from 'react';
+﻿import React from 'react';
 import './style.css';
 import { questions } from './data/questions';
 import Robot from './components/Robot';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Quiz from './pages/Quiz';
+import Feedback from './pages/Feedback';
+import Dashboard from './pages/Dashboard';
+import Profile from './pages/Profile';
+import History from './pages/History';
+import Categories from './pages/Categories';
+import Recommendations from './pages/Recommendations';
 const titles={login:'Anmelden',register:'Registrieren',dashboard:'Dashboard',quiz:'Quiz',feedback:'KI-Feedback',progress:'Lernfortschritt',history:'Lernverlauf',profile:'Profil',categories:'Themen',recommend:'Empfehlungen',resume:'Fortsetzen'};
 const themes=['#1264db','#087e91','#7040d9','#174fb4','#9c6b15'];
 const levels=['Genesis','Discovery','Intelligence','Mastery','Excellence'];
@@ -46,8 +52,29 @@ class App extends React.Component{
         onLogin={() => this.open('login')}
     />
 )}
- {(s.page==='dashboard'||s.page==='progress')&&<><p>{s.name?'Hallo, '+s.name+'!':'Dein Lernbegleiter entwickelt sich mit dir.'}</p><div className="metrics"><div><strong>{p}%</strong> Lernfortschritt</div><div><strong>{s.done.length}/{questions.length}</strong> Gemeisterte Fragen</div></div><div className="bar"><i style={{width:p+'%'}}/></div><p>Evolution: <b>{levels[level]}</b></p><p>Jede erstmals richtig beantwortete Frage aktiviert eine neue Evolutionsstufe.</p><button className="primary" onClick={()=>this.open('quiz')}>Lernen fortsetzen →</button><button className="textbutton" onClick={()=>this.open('history')}>Lernverlauf</button></>}
- {s.page==='categories'&&<div className="options">{['Alle','React','Python','SQL'].map(t=><button key={t} onClick={()=>this.setState({topic:t,index:questions.findIndex(q=>t==='Alle'||q.topic===t),selected:[],graded:false,page:'quiz'})}>{t} →</button>)}</div>}
+{(s.page === 'dashboard' || s.page === 'progress') && (
+    <Dashboard
+        name={s.name}
+        progress={p}
+        completed={s.done.length}
+        total={questions.length}
+        level={levels[level]}
+        onQuiz={() => this.open('quiz')}
+        onHistory={() => this.open('history')}
+    />
+)}
+{s.page === 'categories' && (
+    <Categories
+        questions={questions}
+        onSelect={topic => this.setState({
+            topic,
+            index: questions.findIndex(q => topic === 'Alle' || q.topic === topic),
+            selected: [],
+            graded: false,
+            page: 'quiz'
+        })}
+    />
+)}
 {/* Eigenständige Quiz-Komponente */}
 {(s.page === 'quiz' || s.page === 'resume') && (
     <Quiz
@@ -69,10 +96,55 @@ class App extends React.Component{
         onClose={this.close}
     />
 )}
- {s.page==='feedback'&&<>{feedback?<div className="result"><b>{feedback.ok?'Richtig':'Verbesserung möglich'}</b><p>{questions[feedback.index].why}</p><small>Beispieltext · LLM noch nicht angebunden.</small></div>:<p>Beantworte zuerst eine Frage.</p>}<button className="primary" onClick={()=>this.open('quiz')}>Zum Quiz</button></>}
- {s.page==='history'&&<>{s.history.length?s.history.slice().reverse().map((h,i)=><p className="history" key={i}>{questions[h.index].topic} · {h.ok?'Richtig':'Falsch'} · {new Date(h.date).toLocaleDateString('de-DE')}</p>):<p>Noch keine Lernergebnisse.</p>}</>}
- {s.page==='recommend'&&<><p>{s.done.length===questions.length?'Alle Demo-Fragen gemeistert.':'Übe als Nächstes '+questions.find((_,i)=>!s.done.includes(i)).topic+'.'}</p><button className="primary" onClick={()=>this.setState({index:Math.max(0,questions.findIndex((_,i)=>!s.done.includes(i))),selected:[],graded:false,page:'quiz'})}>Empfehlung starten</button></>}
- {s.page==='profile'&&<><label>Anzeigename<input value={s.name} onChange={e=>this.setState({name:e.target.value})}/></label><button className="primary" onClick={this.close}>Speichern</button><button className="textbutton" onClick={()=>this.setState({paused:!s.paused})}>{s.paused?'Animation einschalten':'Animation ausschalten'}</button><button className="textbutton" onClick={()=>this.setState({done:[],history:[],index:0,selected:[],graded:false})}>Demo-Fortschritt zurücksetzen</button><button className="textbutton" onClick={()=>this.setState({name:'',entered:false,page:null})}>Zur Startseite</button></>}
+{s.page === 'feedback' && (
+    <Feedback
+        feedback={feedback}
+        questions={questions}
+        onQuiz={() => this.open('quiz')}
+    />
+)}
+{s.page === 'history' && (
+    <History
+        history={s.history}
+        questions={questions}
+    />
+)}
+{s.page === 'recommend' && (
+    <Recommendations
+        questions={questions}
+        done={s.done}
+        onStart={index => this.setState({
+            index,
+            topic: 'Alle',
+            selected: [],
+            graded: false,
+            page: 'quiz'
+        })}
+    />
+)}
+{s.page === 'profile' && (
+    <Profile
+        name={s.name}
+        paused={s.paused}
+        onNameChange={name => this.setState({name})}
+        onSave={this.close}
+        onToggleAnimation={() => this.setState({paused: !s.paused})}
+        onReset={() => this.setState({
+            done: [],
+            history: [],
+            index: 0,
+            topic: 'Alle',
+            selected: [],
+            graded: false
+        })}
+        onHome={() => this.setState({
+            name: '',
+            entered: false,
+            page: null
+        })}
+    />
+)}
  </section></div>}</main>}
 }
 export default App;
+
