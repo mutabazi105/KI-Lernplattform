@@ -339,3 +339,44 @@
     }
 }
 
+
+/* Ladezustand und Fehlermeldungen der API */
+
+.api-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #edf4ff;
+    color: #174780;
+    font-weight: 700;
+}
+
+.api-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid #d5e2f2;
+    border-top-color: var(--accent, #1264db);
+    border-radius: 50%;
+    animation: apiSpin .8s linear infinite;
+}
+
+@keyframes apiSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.api-error {
+    padding: 16px;
+    margin: 12px 0;
+    border: 1px solid #e5a1a1;
+    border-radius: 12px;
+    background: #fff1f1;
+    color: #991b1b;
+    font-weight: 600;
+}
+
