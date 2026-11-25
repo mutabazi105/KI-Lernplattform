@@ -1,12 +1,99 @@
-# Lernwerk – Living Interface
-React-Prototyp für die KI-gestützte Lernplattform. In VS Code öffnen, im Terminal `npm install` und `npm run dev` ausführen. Die lokale URL in Chrome öffnen. `npm run build` erstellt die Produktionsdateien.
+# Lernwerk – Frontend
 
-## Umfang
-- Vollbild-Einstieg mit CSS-3D-Perspektive und Mausreaktion.
-- SVG-Roboter als React-Komponente, Körperteile sind Navigation; automatische Bewegungen.
-- Anmeldung und Registrierung als UI-Demo, Quiz mit Mehrfachauswahl, lokale Bewertung, Beispiel-Feedback, Dashboard, Verlauf, Profil und Empfehlungen.
-- Vier Demo-Fragen; jede erstmals richtig gelöste Frage erhöht den Fortschritt um 25 Prozent. Fünf visuelle Evolutionsstufen. Lokale Speicherung von Anzeigename, Fortschritt, Verlauf und Fragenindex; keine Passwörter.
-- Animationen lassen sich über das Profil oder per Tastatur (Tab) pausieren. Systempräferenz für reduzierte Bewegung wird respektiert.
+Interaktives React-Frontend für die KI-gestützte Lernplattform Lernwerk. Die Benutzeroberfläche verbindet digitales Lernen mit einem animierten, fortschrittsabhängigen Lernroboter.
 
-## Grenzen
-Kein echter 3D-Mesh: SVG und CSS-Perspektive, keine externen Animationsbibliotheken. Login und Registrierung sind nicht mit einem Server verbunden; keine echte Authentifizierung. Feedback ist fest hinterlegt, kein LLM; keine MySQL/FastAPI-Anbindung. Schwierigkeitsanpassung und vollständige persistente Quiz-Sitzungen sind noch nicht implementiert. Der Offline-HTML-Demoexport verwendet die lokal verfügbare React-16-Laufzeit; das eigentliche Vite-Projekt verwendet React 18.
+## Technologie-Stack
+
+- React 18
+- JavaScript (ES6+)
+- Vite
+- HTML5 & CSS3
+- SVG und CSS-Animationen
+- REST API (geplante Integration)
+
+## Funktionen
+
+- Interaktive Navigation über den animierten Lernroboter
+- Benutzeranmeldung und Registrierung
+- Quiz mit Mehrfachauswahl
+- Darstellung von Lernfeedback
+- Dashboard und Lernfortschrittsanzeige
+- Lernverlauf
+- Benutzerprofil
+- Themenauswahl
+- Lernempfehlungen
+- Fortsetzung unterbrochener Lerneinheiten
+- Fortschrittsabhängige Evolution des Lernroboters
+
+## Projektstruktur
+
+```text
+frontend/
+├── src/
+│   ├── components/
+│   │   └── Robot.jsx
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── Quiz.jsx
+│   │   ├── Feedback.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Profile.jsx
+│   │   ├── History.jsx
+│   │   ├── Categories.jsx
+│   │   └── Recommendations.jsx
+│   ├── data/
+│   │   └── questions.js
+│   ├── services/
+│   ├── App.jsx
+│   └── style.css
+├── package.json
+└── README.md
+```
+
+## Installation und Ausführung
+
+Voraussetzungen: Node.js und npm.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Anschließend die im Terminal angezeigte URL im Browser öffnen.
+
+### Produktionsbuild
+
+```bash
+npm run build
+```
+
+## Backend-Integration
+
+Das Frontend ist für die Kommunikation mit dem Python-Backend über eine REST API vorgesehen.
+
+```text
+React Frontend ↔ REST API ↔ Python Backend ↔ MySQL
+```
+
+Die Datenbankzugriffe, Authentifizierung, serverseitige Antwortauswertung und KI-gestützte Feedbackgenerierung erfolgen über das Backend.
+
+Ein direkter Zugriff auf die MySQL-Datenbank aus dem Frontend ist nicht vorgesehen.
+
+## Entwicklungsstand
+
+- [x] Interaktive Benutzeroberfläche
+- [x] Animierter Lernroboter
+- [x] Modulare React-Komponenten
+- [x] Frontend-Funktionen mit Demo-Daten
+- [ ] REST-API-Integration
+- [ ] Serverseitige Authentifizierung
+- [ ] Anbindung dynamischer Lerninhalte
+- [ ] Integration von KI-Feedback
+- [ ] Adaptive Schwierigkeitsanpassung
+- [ ] Serverseitige Speicherung des Lernfortschritts
+- [ ] Persistente Quiz-Sitzungen
+- [ ] Integrationstests mit dem Backend
+
+Die aktuell verwendeten Demo-Daten und lokalen Speichermechanismen dienen der Frontend-Entwicklung und werden im Rahmen der Backend-Integration durch API-basierte Funktionen ersetzt.
