@@ -25,7 +25,7 @@ export default function Register({ onRegister, onLogin }) {
         <form onSubmit={handleSubmit}>
 
             <p>
-                UI-Demo – Die Backend-Anbindung erfolgt später.
+                Lokale Projektvorschau: keine echte Authentifizierung. Verwende ausschließlich Testdaten. Passwörter werden nicht geprüft oder gespeichert.
             </p>
 
             <label>

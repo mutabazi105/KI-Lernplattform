@@ -1,33 +1,6 @@
 import React from 'react';
-export default function Profile({
-    name, paused, onNameChange, onSave,
-    onToggleAnimation, onReset, onHome
-}) {
-    return (
-        <>
-            <label>
-                Anzeigename
-                <input
-                    value={name}
-                    onChange={e => onNameChange(e.target.value)}
-                />
-            </label>
-
-            <button className="primary" onClick={onSave}>
-                Speichern
-            </button>
-
-            <button className="textbutton" onClick={onToggleAnimation}>
-                {paused ? 'Animation einschalten' : 'Animation ausschalten'}
-            </button>
-
-            <button className="textbutton" onClick={onReset}>
-                Demo-Fortschritt zurücksetzen
-            </button>
-
-            <button className="textbutton" onClick={onHome}>
-                Zur Startseite
-            </button>
-        </>
-    );
+import LessonContent from '../components/LessonContent';
+export default function Profile({user,courses,course,pool,step,question,done,selected,graded,onTopic,onStep,onSelect,onGrade,onNext,onDashboard}) {
+  const lesson=course.lessons[question.lesson ?? step%course.lessons.length],correct=graded&&question.correct.length===selected.length&&question.correct.every(index=>selected.includes(index));
+  return <><section className="workspace-title"><span className="eyebrow">DEIN PROFIL · DEIN LERNWEG</span><h1>Hallo {user.name}, was möchtest du lernen?</h1><p>Wähle ein Thema, lies die Erklärung und teste dein Wissen.</p></section><nav className="course-tabs" aria-label="Lernthemen">{courses.map(item=><button key={item.id} onClick={()=>onTopic(item.id)} aria-current={course.id===item.id?'page':undefined}>{item.name}</button>)}</nav><div className="learning-layout"><aside className="lesson-sidebar"><h2>{course.name}</h2><ol>{pool.map((q,index)=><li key={q.index}><button aria-current={step===index?'step':undefined} onClick={()=>onStep(index)}><span>{done.includes(q.index)?'✓':String(index+1).padStart(2,'0')}</span>Schritt {index+1}<small>{done.includes(q.index)?'Bestanden':'Lernen & üben'}</small></button></li>)}</ol><button className="textbutton" onClick={onDashboard}>Fortschritt im Dashboard</button></aside><div className="learning-article"><span className="eyebrow">{course.name} · SCHRITT {step+1} VON {pool.length}</span><h2>{lesson.title}</h2><LessonContent lesson={lesson}/><section className="exercise" aria-labelledby="exercise-title"><span className="eyebrow">WISSEN ANWENDEN</span><h3 id="exercise-title">{question.q}</h3><p>Mehrere Antworten können richtig sein.</p><div className="options">{question.a.map((answer,index)=><label className={'option '+(graded&&question.correct.includes(index)?'correct':'')} key={index}><input type="checkbox" checked={selected.includes(index)} disabled={graded} onChange={()=>onSelect(index)}/>{answer}</label>)}</div>{graded?<div className={'result '+(correct?'good':'bad')} role="status"><strong>{correct?'Richtig – gut gemacht!':'Noch nicht ganz. So funktioniert es:'}</strong><p><b>Richtige Antwort{question.correct.length>1?'en':''}:</b> {question.correct.map(index=>question.a[index]).join(' · ')}</p><p>{question.why}</p><small>Redaktionelle Erklärung · KI-Unterstützung folgt.</small></div>:<button className="primary" disabled={!selected.length} onClick={onGrade}>Antwort prüfen</button>}{graded&&<div className="exercise-actions"><button className="textbutton" onClick={()=>onStep(step)}>Noch einmal üben</button>{step<pool.length-1?<button className="primary" onClick={onNext}>Nächster Schritt</button>:<button className="primary" onClick={onDashboard}>Fortschritt ansehen</button>}</div>}</section></div></div></>;
 }

@@ -1,173 +1,77 @@
-import React from 'react';
+import React, { Suspense, useEffect, useState, useCallback } from 'react';
 import './style.css';
+import './portal.css';
+import { courses } from './data/courses';
 import { questions } from './data/questions';
+import { loadProgress, saveProgress, loginPreview, registerPreview } from './data/portalStore';
 import Robot from './components/Robot';
-import { themes, levels, getEvolutionStage } from './data/evolutionStages';
+import Brand from './components/Brand';
 import EvolutionIntro from './components/EvolutionIntro';
 import Dialog from './components/Dialog';
-const LearningWorld = React.lazy(() => import('./components/LearningWorld'));
+import Reviews from './components/Reviews';
+import LessonContent from './components/LessonContent';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Quiz from './pages/Quiz';
-import Feedback from './pages/Feedback';
-import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
-import History from './pages/History';
-import Categories from './pages/Categories';
-import Recommendations from './pages/Recommendations';
-const titles={login:'Anmelden',register:'Registrieren',dashboard:'Dashboard',quiz:'Quiz',feedback:'KI-Feedback',progress:'Lernfortschritt',history:'Lernverlauf',profile:'Profil',categories:'Themen',recommend:'Empfehlungen',resume:'Fortsetzen'};
+import Dashboard from './pages/Dashboard';
+const LearningWorld = React.lazy(()=>import('./components/LearningWorld'));
+const titles={login:'Anmelden',register:'Registrieren',about:'Über Lernwerk',privacy:'Datenschutz',imprint:'Impressum',topic:'Thema entdecken'};
+function session() {try {const value=JSON.parse(sessionStorage.getItem('lernwerk-preview-session'));return value&&typeof value.email==='string'&&typeof value.name==='string'?value:null;}catch{return null;}}
+const validProgress=value=>({done:Array.isArray(value.done)?value.done.filter(index=>Number.isInteger(index)&&questions[index]):[],history:Array.isArray(value.history)?value.history.filter(item=>item&&questions[item.index]&&typeof item.ok==='boolean'):[]});
 
-function load(){try{return JSON.parse(localStorage.getItem('lernwerk-main-v1'))||{}}catch{return {}}}
-
-class App extends React.Component{
- constructor(props){super(props);const s=load();this.state={worldReady:false,entered:false,showEvolution:false,celebration:0,page:null,name:s.name||'',done:Array.isArray(s.done)?s.done:[],history:Array.isArray(s.history)?s.history:[],index:Number.isInteger(s.index)&&s.index>=0&&s.index<questions.length?s.index:0,selected:[],graded:false,topic:'Alle',paused:false,px:0,py:0};}
- componentDidUpdate(_,previous){const {name,done,history,index}=this.state;if(previous.name===name&&previous.done===done&&previous.history===history&&previous.index===index)return;try{localStorage.setItem('lernwerk-main-v1',JSON.stringify({name,done,history,index}))}catch{}}
- worldReady=()=>this.setState({worldReady:true});
- open=(page)=>this.setState({page});
- close=()=>this.setState({page:null});
- enter = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.setState({ entered: true, showEvolution: false });
-        return;
-    }
-
-    this.setState({
-        entered: true,
-        showEvolution: true
-    });
-};
-
-finishEvolution = () => {
-    this.setState({
-        showEvolution: false,
-        entered: true
-    });
-};
- move=e=>{const r=e.currentTarget.getBoundingClientRect();this.setState({px:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width/2))),py:Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height/2)))})};
- grade=()=>{this.setState(s=>{if(s.graded||!s.selected.length)return null;const correct=questions[s.index].correct;const ok=s.selected.length===correct.length&&correct.every(x=>s.selected.includes(x));const fresh=ok&&!s.done.includes(s.index);return {graded:true,done:fresh?[...s.done,s.index]:s.done,paused:ok?false:s.paused,celebration:ok?s.celebration+1:s.celebration,history:[...s.history,{index:s.index,ok,date:new Date().toISOString()}]};});}; next=()=>{const {index,topic}=this.state;const pool=questions.map((q,i)=>i).filter(i=>topic==='Alle'||questions[i].topic===topic);this.setState({index:pool[(pool.indexOf(index)+1)%pool.length],selected:[],graded:false,page:'quiz'})};
- render(){const s=this.state;const p=Math.round(s.done.length/questions.length*100),level=getEvolutionStage(p).id-1;const q=questions[s.index];const last=s.history[s.history.length-1];const feedback=s.graded?{index:s.index,ok:q.correct.length===s.selected.length&&q.correct.every(i=>s.selected.includes(i))}:last;
- return <main style={{'--accent':themes[level]}}>
-    <React.Suspense fallback={null}><LearningWorld open={this.open} level={level} progress={p} paused={s.paused} active={s.entered&&!s.showEvolution} onReady={this.worldReady} celebration={s.celebration} onPause={()=>this.setState({paused:!s.paused})}/></React.Suspense>
-    {s.showEvolution ? (
-    <EvolutionIntro ready={s.worldReady} onComplete={this.finishEvolution} />
-) : !s.entered ?<button className="intro" onClick={this.enter} onPointerMove={this.move} onPointerLeave={()=>this.setState({px:0,py:0})} style={{'--mx':s.px,'--my':s.py}} aria-label="Willkommen bei Lernwerk – Lernwelt betreten"><div className="space"><div className="orbit one"/><div className="orbit two"/><div className="orbit three"/><div className="flight"><Robot intro/></div></div><div className="welcome"><span>LERNWERK · INTELLIGENT LERNEN</span><h1>Willkommen<br/>in deiner Lernwelt.</h1><p>Zum Betreten klicken <b>↗</b></p></div></button>:null}
- {s.page&&<Dialog title={titles[s.page]} onClose={this.close}><span className="eyebrow">LERNWERK / {levels[level].toUpperCase()}</span><h2>{titles[s.page]}</h2>
-
-{s.page === 'login' && (
-    <Login
-        onLogin={({ email }) => {
-            this.setState({
-                name: s.name || email.split('@')[0],
-                page: 'dashboard'
-            });
-        }}
-        onRegister={() => this.open('register')}
-    />
-)}
-
-{s.page === 'register' && (
-    <Register
-        onRegister={({ name }) => {
-            this.setState({
-                name: name,
-                page: 'dashboard'
-            });
-        }}
-        onLogin={() => this.open('login')}
-    />
-)}
-{(s.page === 'dashboard' || s.page === 'progress') && (
-    <Dashboard
-        name={s.name}
-        progress={p}
-        completed={s.done.length}
-        total={questions.length}
-        level={levels[level]}
-        onQuiz={() => this.open('quiz')}
-        onHistory={() => this.open('history')}
-    />
-)}
-{s.page === 'categories' && (
-    <Categories
-        questions={questions}
-        onSelect={topic => this.setState({
-            topic,
-            index: questions.findIndex(q => topic === 'Alle' || q.topic === topic),
-            selected: [],
-            graded: false,
-            page: 'quiz'
-        })}
-    />
-)}
-
-{(s.page === 'quiz' || s.page === 'resume') && (
-    <Quiz
-        question={q}
-        index={s.index}
-        total={questions.length}
-        selected={s.selected}
-        graded={s.graded}
-        feedback={feedback}
-        onSelect={(i) => {
-            this.setState((prevState) => ({
-                selected: prevState.selected.includes(i)
-                    ? prevState.selected.filter(x => x !== i)
-                    : [...prevState.selected, i]
-            }));
-        }}
-        onGrade={this.grade}
-        onNext={this.next}
-        onClose={this.close}
-    />
-)}
-{s.page === 'feedback' && (
-    <Feedback
-        feedback={feedback}
-        questions={questions}
-        onQuiz={() => this.open('quiz')}
-    />
-)}
-{s.page === 'history' && (
-    <History
-        history={s.history}
-        questions={questions}
-    />
-)}
-{s.page === 'recommend' && (
-    <Recommendations
-        questions={questions}
-        done={s.done}
-        onStart={index => this.setState({
-            index,
-            topic: 'Alle',
-            selected: [],
-            graded: false,
-            page: 'quiz'
-        })}
-    />
-)}
-{s.page === 'profile' && (
-    <Profile
-        name={s.name}
-        paused={s.paused}
-        onNameChange={name => this.setState({name})}
-        onSave={this.close}
-        onToggleAnimation={() => this.setState({paused: !s.paused})}
-        onReset={() => this.setState({
-            done: [],
-            history: [],
-            index: 0,
-            topic: 'Alle',
-            selected: [],
-            graded: false
-        })}
-        onHome={() => this.setState({
-            name: '',
-            entered: false,
-            page: null
-        })}
-    />
-)}
- </Dialog>}</main>}
+export default function App() {
+  const [user,setUser]=useState(session),[progress,setProgress]=useState(()=>{const user=session();return validProgress(user?loadProgress(user.email):{});});
+  const [view,setView]=useState('home'),[page,setPage]=useState(null),[topic,setTopic]=useState(courses[0].id),[step,setStep]=useState(0),[selected,setSelected]=useState([]),[graded,setGraded]=useState(false);
+  const [entered,setEntered]=useState(false),[evolution,setEvolution]=useState(false),[ready,setReady]=useState(false),[paused,setPaused]=useState(false),[celebration,setCelebration]=useState(0),[error,setError]=useState(''),[storageError,setStorageError]=useState('');
+  const course=courses.find(course=>course.id===topic)||courses[0],pool=questions.map((q,index)=>({...q,index})).filter(q=>q.topic===course.name),question=pool[step]||pool[0];
+  const onReady=useCallback(()=>setReady(true),[]);
+  const percent=Math.round(progress.done.length/questions.length*100);
+  useEffect(()=>{document.title='Lernwerk – Programmieren lernen mit KI';},[]);
+  useEffect(()=>{if(user)try{saveProgress(user.email,progress);setStorageError('');}catch{setStorageError('Dein Lernfortschritt kann in diesem Browser gerade nicht gespeichert werden.');}},[user,progress]);
+  useEffect(()=>{document.querySelector('.portal')?.scrollTo(0,0);},[view]);
+  const welcome=()=>{setPage(null);setView('home');setEvolution(false);setEntered(false);document.querySelector('.portal')?.scrollTo(0,0);};
+  const close=()=>{setPage(null);setError('');};
+  function open(id) {
+    setError('');
+    if(id.startsWith('course:')) {setTopic(id.slice(7));setPage('topic');return;}
+    if(id==='profile'||id==='dashboard') {if(!user){setPage('login');return;}setView(id);setPage(null);return;}
+    setPage(id);
+  }
+  function authenticate(data,register=false) {
+    try {
+      const account=register?registerPreview(data):loginPreview(data);
+      try{sessionStorage.setItem('lernwerk-preview-session',JSON.stringify(account));}catch{}
+      setProgress(validProgress(loadProgress(account.email)));setUser(account);setPage(null);setView('profile');setSelected([]);setGraded(false);setStep(0);
+    }catch(error){setError(error.message);}
+  }
+  function logout(){try{sessionStorage.removeItem('lernwerk-preview-session');}catch{}setUser(null);setProgress({done:[],history:[]});setView('home');setPage(null);setSelected([]);setGraded(false);}
+  function chooseTopic(id){setTopic(id);setStep(0);setSelected([]);setGraded(false);}
+  function chooseStep(index){setStep(index);setSelected([]);setGraded(false);}
+  function grade(){
+    if(!user||graded||!selected.length)return;
+    const ok=question.correct.length===selected.length&&question.correct.every(index=>selected.includes(index));
+    setGraded(true);
+    setProgress(previous=>({done:ok&&!previous.done.includes(question.index)?[...previous.done,question.index]:previous.done,history:[...previous.history,{index:question.index,ok,date:new Date().toISOString()}]}));
+    if(ok){setCelebration(value=>value+1);setPaused(false);}
+  }
+  const header=<header className="workspace-header"><Brand onClick={welcome}/><nav aria-label="Benutzerbereich"><span className="user-badge">{user?user.name:'Gast'}</span><button className="textbutton" onClick={()=>open('profile')} aria-current={view==='profile'?'page':undefined}>Profil</button><button className="textbutton" onClick={()=>open('dashboard')} aria-current={view==='dashboard'?'page':undefined}>Dashboard</button><button className="textbutton" onClick={()=>setView('home')}>Zur Lernwelt</button><button className="textbutton" onClick={logout}>Abmelden</button></nav></header>;
+  return <main className="portal" style={{'--accent':'#176d8f'}}>
+    <div hidden={view!=='home'} inert={!entered||evolution ? '' : undefined}><section className="world-stage" aria-label="Lernwelt mit sechs Themen und Lernbegleiter">
+      <Suspense fallback={null}><LearningWorld open={open} onWelcome={welcome} user={user} courses={courses} onLogout={logout} level={Math.min(9,Math.floor(percent/10))} progress={percent} paused={paused} active={entered&&!evolution&&view==='home'} onReady={onReady} celebration={celebration} onPause={()=>setPaused(value=>!value)}/></Suspense>
+    </section><Reviews user={user}/><footer className="legal-footer"><span>© {new Date().getFullYear()} Lernwerk · Programmieren lernen mit KI</span><nav aria-label="Rechtliches und Informationen"><button onClick={()=>open('about')}>Über uns</button><button onClick={()=>open('privacy')}>Datenschutz</button><button onClick={()=>open('imprint')}>Impressum</button></nav></footer></div>
+    {user&&view!=='home'&&<div className="workspace">{header}<div className="preview-notice">Lokale Projektvorschau · Konto und Lernstand sind noch nicht mit dem Backend verbunden.</div>{storageError&&<p role="alert">{storageError}</p>}
+      {view==='profile'?<Profile user={user} courses={courses} course={course} pool={pool} step={step} question={question} done={progress.done} selected={selected} graded={graded} onTopic={chooseTopic} onStep={chooseStep} onSelect={index=>setSelected(previous=>previous.includes(index)?previous.filter(value=>value!==index):[...previous,index])} onGrade={grade} onNext={()=>chooseStep(step+1)} onDashboard={()=>open('dashboard')}/>:<Dashboard name={user.name} courses={courses} questions={questions} done={progress.done} history={progress.history} onLearn={id=>{chooseTopic(id);setView('profile');}}/>}
+      <footer className="legal-footer"><span>Lernwerk · Dein persönlicher Lernbereich</span><nav aria-label="Rechtliches"><button onClick={()=>open('privacy')}>Datenschutz</button><button onClick={()=>open('imprint')}>Impressum</button></nav></footer>
+    </div>}
+    {evolution?<EvolutionIntro ready={ready} onComplete={()=>setEvolution(false)}/>:!entered&&<button className="intro" onClick={()=>{setEntered(true);setEvolution(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);}} aria-label="Lernwerk öffnen"><div className="space"><div className="orbit one"/><div className="orbit two"/><div className="flight"><Robot intro/></div></div><div className="welcome"><span>LERNWERK · PROGRAMMIEREN LERNEN MIT KI</span><h1>Dein Einstieg.<br/>Dein nächstes Level.</h1><p>Sechs Themen entdecken und Schritt für Schritt lernen.</p><b>Lernwelt öffnen</b></div></button>}
+    {page&&<Dialog title={titles[page]} onClose={close}><span className="eyebrow">LERNWERK</span><h2>{page==='topic'?course.name:titles[page]}</h2>
+      {error&&<p className="form-error" role="alert">{error}</p>}
+      {page==='login'&&<Login onLogin={data=>authenticate(data)} onRegister={()=>open('register')}/>}
+      {page==='register'&&<Register onRegister={data=>authenticate(data,true)} onLogin={()=>open('login')}/>}
+      {page==='topic'&&<><p>{course.description}</p>{course.lessons.map(lesson=><article className="guest-lesson" key={lesson.title}><h3>{lesson.title}</h3><LessonContent lesson={lesson}/></article>)}<div className="access-note"><h3>Bereit zum Ausprobieren?</h3><p>Als Gast kannst du die Grundlagen lesen. Mit einem Konto erhältst du Zugang zu den Übungen, erklärten Lösungen und deinem persönlichen Lernfortschritt.</p><button className="primary" onClick={()=>user?(setView('profile'),setPage(null),chooseTopic(course.id)):open('login')}>{user?'Im Profil weiterlernen':'Anmelden und üben'}</button></div></>}
+      {page==='about'&&<><p>Lernwerk ist eine Lernplattform für Programmiersprachen und Webtechnologien mit einem interaktiven 3D-Lernbegleiter.</p><h3>Entdecken, verstehen, anwenden</h3><p>Als Gast liest du kostenlos die Grundlagen zu HTML, CSS, JavaScript, Python, SQL und React. Nach der Registrierung lernst du im Profil Schritt für Schritt und prüfst dein Wissen in themenbezogenen Übungen.</p><p>Zu jeder ausgewerteten Antwort erhältst du eine verständliche Erklärung. Dein Dashboard zeigt bearbeitete Themen, bestandene Aufgaben und deinen Lernverlauf.</p><h3>Unser nächster Schritt</h3><p>Personalisierte KI-Erklärungen und die zentrale Speicherung über das Backend werden im Team entwickelt. Aktuell stammen Lerninhalte und Erklärungen aus redaktionellen Beispielen; die Anmeldung ist eine lokale Projektvorschau.</p><button className="primary" onClick={()=>open(user?'profile':'login')}>{user?'Zum Profil':'Jetzt anmelden'}</button></>}
+      {page==='privacy'&&<><p className="access-note">Datenschutzhinweise zur lokalen Projektvorschau. Die Angaben für den späteren öffentlichen Betrieb werden vor der Veröffentlichung ergänzt.</p><h3>Was dieser Prototyp speichert</h3><p>Registrierungsname, E-Mail-Adresse, Lernstand und selbst verfasste Bewertungen werden lokal im Browser gespeichert. Die Vorschauanmeldung liegt im Sitzungsspeicher. Passwörter werden von diesem Frontend weder gespeichert noch an einen Server gesendet.</p><p>Die 3D-Dateien und Schriften werden lokal bereitgestellt. In dieser Version sind keine Analyse- oder KI-Dienste angebunden. Der Entwicklungsserver erhält beim Aufruf technisch notwendige Verbindungsdaten.</p><h3>Deine Daten entfernen</h3><p>Über die Browserfunktion „Websitedaten löschen“ kannst du die lokalen Daten dieser Anwendung entfernen. Abmelden beendet die Vorschauanmeldung, löscht aber nicht deinen Lernstand oder deine Bewertungen.</p><h3>Vor dem öffentlichen Start ergänzen</h3><p>Verantwortliche Stelle und Kontakt, Hosting, tatsächliche Backend- und KI-Verarbeitung, Speicherdauer und Informationen zu den Betroffenenrechten stehen noch aus.</p></>}
+      {page==='imprint'&&<><p className="access-note">Studienprojekt · Noch keine vollständigen Anbieterangaben für einen öffentlichen Betrieb.</p><h3>Lernwerk – KI-Lernplattform</h3><p>Entstanden als gemeinsames Lernprojekt im Rahmen einer Weiterbildung an der Hochschule Hannover.</p><h3>Anbieter und Kontakt</h3><p>Name des verantwortlichen Anbieters, ladungsfähige Anschrift und Kontakt-E-Mail wurden noch nicht hinterlegt. Diese Angaben müssen vom Projektteam vor einer öffentlichen Veröffentlichung ergänzt werden.</p></>}
+    </Dialog>}
+  </main>;
 }
-export default App;

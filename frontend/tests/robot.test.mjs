@@ -30,7 +30,7 @@ test('greeting reveals menus, pause freezes time, then idle and celebrations ret
   assert.equal(controller.phase,'greeting');
   controller.update(.5,true);assert.equal(controller.elapsed,0);assert.equal(reveals,0);
   tick(controller,1.3);assert.equal(reveals,1);
-  tick(controller,5);assert.equal(controller.phase,'idle');
+  tick(controller,3);assert.equal(controller.phase,'idle');
   controller.celebrate(1);assert.equal(controller.phase,'applause');
   tick(controller,controller.clips.applause.duration/.9+.15);assert.equal(controller.phase,'strength');
   tick(controller,4);assert.equal(controller.phase,'idle');
@@ -69,8 +69,8 @@ test('feet remain aligned with the image stage across mobile, tablet and desktop
     assert(layout.foot>=.76&&layout.foot<=.89);
   }
 });
-test('ten demo tasks produce ten progress stages', () => {
-  assert.equal(questions.length,10);
+test('Lernfortschritt durchläuft zehn Entwicklungsstufen', () => {
+  assert(questions.length>=10);
   for (let stage=1;stage<=10;stage++) assert.equal(getEvolutionStage(stage*10).id,stage);
 });
 
@@ -83,7 +83,7 @@ test('Einladung und Kraftpose wechseln ohne automatisches Klatschen', () => {
   controller.update(.025,false,false); assert.equal(controller.phase,'invitation');
   const time=controller.phaseTime; controller.update(1,true); assert.equal(controller.phaseTime,time);
   tick(controller,6.5); assert.equal(controller.phase,'idle');
-  tick(controller,9.1); assert.equal(controller.phase,'strength');
+  tick(controller,2.6); assert.equal(controller.phase,'strength');
   tick(controller,4); assert.equal(controller.phase,'idle');
   controller.dispose();
 });
