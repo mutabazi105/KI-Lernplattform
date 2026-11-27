@@ -15,7 +15,6 @@ from app.database.connection import get_db
 from app.models.user import User
 
 router = APIRouter(
-    prefix="/auth",
     tags=["Authentication"]
 )
 

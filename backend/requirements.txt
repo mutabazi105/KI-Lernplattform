@@ -5,3 +5,4 @@ pymysql
 bcrypt
 email-validator
 python-dotenv
+httpx
