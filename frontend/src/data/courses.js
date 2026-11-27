@@ -1,3 +1,4 @@
+import {additionalCourses} from './additionalCourses.js';
 import { courseDetails } from './courseDetails.js';
 export const courses = [
   {id:'html',name:'HTML',tag:'Webstruktur',description:'Baue zugängliche Webseiten mit einer klaren Struktur.',lessons:[
@@ -12,10 +13,10 @@ export const courses = [
   {id:'python',name:'Python',tag:'Logik & Daten',description:'Schreibe gut lesbare Programme und arbeite mit Daten.',lessons:[
     {title:'Listen und Dictionaries',text:'Eine list enthält eine geordnete Folge von Werten. Ein dict ordnet Schlüsseln Werte zu. Beide sind veränderbar. Ein tuple und ein str sind dagegen unveränderlich. len liefert die Anzahl der Elemente.',code:'themen = ["Python", "SQL"]\nprofil = {"name": "Alex", "punkte": 0}\nprofil["punkte"] = 10\nprint(len(themen))'},
     {title:'Eigene Funktionen',text:'Eine Python-Funktion beginnt mit def. Die eingerückten Zeilen gehören zum Funktionskörper. Parameter sind die Eingaben; return liefert das Ergebnis an die aufrufende Stelle zurück.',code:'def begruessung(name):\n    return f"Hallo, {name}!"\n\nprint(begruessung("Alex"))'}]},
-  {id:'sql',name:'SQL',tag:'Datenbanken',description:'Lies, filtere und sortiere Daten mit verständlichen Abfragen.',lessons:[
+  {id:'sql',name:'MySQL',tag:'Datenbanken',description:'Lies, filtere und sortiere Daten mit verständlichen Abfragen.',lessons:[
     {title:'Daten lesen und filtern',text:'SELECT liest Spalten aus einer Tabelle. FROM benennt die Tabelle. WHERE beschränkt das Ergebnis auf Zeilen, die eine Bedingung erfüllen. INSERT, UPDATE und DELETE verändern Daten und sollten sorgfältig eingesetzt werden.',code:'SELECT name, punkte\nFROM lernende\nWHERE punkte >= 10;'},
     {title:'Ergebnisse sortieren',text:'ORDER BY sortiert die Ergebniszeilen. ASC steht für aufsteigend, DESC für absteigend. Die Sortierung ändert die Reihenfolge des Abfrageergebnisses und schreibt die Tabelle nicht um.',code:'SELECT name, punkte\nFROM lernende\nORDER BY punkte DESC;'}]},
   {id:'react',name:'React',tag:'Komponenten',description:'Entwickle interaktive Benutzeroberflächen mit Komponenten.',lessons:[
     {title:'Komponenten und Props',text:'React setzt Oberflächen aus wiederverwendbaren Komponenten zusammen. JSX beschreibt ihre Darstellung. Props geben Daten von einer Elternkomponente an eine Kindkomponente weiter. React selbst ist keine Datenbank.',code:'function Begruessung({ name }) {\n  return <h1>Hallo, {name}!</h1>;\n}\n\n<Begruessung name="Alex" />'},
     {title:'Zustand mit useState',text:'useState liefert den aktuellen Zustand und eine Update-Funktion. Ändert sich der Zustand, kann React die Darstellung aktualisieren. Ersetze Arrays und Objekte durch neue Werte, statt sie direkt zu verändern.',code:'const [punkte, setPunkte] = useState(0);\n\n<button onClick={() => setPunkte(p => p + 1)}>\n  Punkte: {punkte}\n</button>'}]}
-].map(course=>({...course,lessons:course.lessons.map((lesson,index)=>({...lesson,...courseDetails[course.id][index]}))}));
+].map(course=>({...course,lessons:course.lessons.map((lesson,index)=>({...lesson,...courseDetails[course.id][index]}))})).map(course=>course.id==='sql'?{...course,source:'https://dev.mysql.com/doc/refman/8.4/en/tutorial.html',description:'Lerne SQL-Abfragen mit MySQL: Daten filtern, Ergebnisse sortieren und Werte sicher verarbeiten.'}:course).concat(additionalCourses);

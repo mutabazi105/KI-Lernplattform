@@ -1,5 +1,5 @@
 import React from 'react';
-export default function Register({ onRegister, onLogin }) {
+export default function Register({ onRegister, onLogin, busy }) {
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -22,10 +22,10 @@ export default function Register({ onRegister, onLogin }) {
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-busy={busy}><fieldset disabled={busy} className="auth-fields">
 
             <p>
-                Lokale Projektvorschau: keine echte Authentifizierung. Verwende ausschließlich Testdaten. Passwörter werden nicht geprüft oder gespeichert.
+                Deine Eingaben werden vom Backend geprüft. Dein Passwort wird nicht im Browser gespeichert. Für die Projektversion verwende bitte Testdaten.
             </p>
 
             <label>
@@ -83,6 +83,6 @@ export default function Register({ onRegister, onLogin }) {
                 Bereits registriert? Anmelden
             </button>
 
-        </form>
+        </fieldset>{busy&&<p role="status">Die Anfrage wird an das Backend gesendet …</p>}</form>
     );
 }
