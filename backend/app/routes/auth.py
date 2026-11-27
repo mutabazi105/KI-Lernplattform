@@ -23,7 +23,6 @@ router = APIRouter(
 @router.post("/register")
 def register(user: UserRegister, db: Session = Depends(get_db)):
 
-    # Check if email already exists
     existing_email = db.query(User).filter(
         User.email == user.email
     ).first()
@@ -31,10 +30,9 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
     if existing_email:
         raise HTTPException(
             status_code=400,
-            detail="Email already registered"
+            detail="Diese E-Mail-Adresse ist bereits registriert."
         )
 
-    # Check if username already exists
     existing_username = db.query(User).filter(
         User.username == user.username
     ).first()
@@ -42,13 +40,11 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
     if existing_username:
         raise HTTPException(
             status_code=400,
-            detail="Username already taken"
+            detail="Benutzername bereits vergeben."
         )
 
-    # Hash password
     hashed_password = hash_password(user.password)
 
-    # Create new user
     new_user = User(
         username=user.username,
         email=user.email,
@@ -56,13 +52,12 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
         created_at=datetime.now()
     )
 
-    # Save user to database
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
     return {
-        "message": "User registered successfully",
+        "message": "Benutzer erfolgreich registriert.",
         "username": new_user.username,
         "email": new_user.email
     }
@@ -71,29 +66,26 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
 @router.post("/login")
 def login(user: UserLogin, db: Session = Depends(get_db)):
 
-    # Find user by email
     existing_user = db.query(User).filter(
         User.email == user.email
     ).first()
 
-    # Check if user exists
     if not existing_user:
         raise HTTPException(
             status_code=401,
-            detail="User not found"
+            detail="Benutzer nicht gefunden."
         )
 
-    # Check password
     if not verify_password(
         user.password,
         existing_user.password_hash
     ):
         raise HTTPException(
             status_code=401,
-            detail="Invalid password"
+            detail="Das Passwort ist falsch."
         )
 
     return {
-        "message": "Login successful",
+        "message": "Login erfolgreich.",
         "email": existing_user.email
     }
