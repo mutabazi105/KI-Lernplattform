@@ -17,19 +17,21 @@ export function createApiClient({baseURL='/backend',fetcher=globalThis.fetch,aut
         ...(body===undefined?{}:{body:JSON.stringify(body)})
       });
       const text=await response.text();let data;
-      try{data=text?JSON.parse(text):{};}catch{throw new ApiError('Das Backend liefert keine gültige JSON-Antwort.',response.status);}
+      try{data=text?JSON.parse(text):{};}catch{throw new ApiError('Die API liefert keine JSON-Antwort. Bitte den Frontend-Server im Ordner KI-Lernplattform/frontend neu starten und die Backend-Adresse prüfen.',response.status);}
       if(!response.ok) {
         const messages={400:'Die Anfrage konnte nicht verarbeitet werden.',401:'E-Mail oder Passwort ist nicht korrekt.',403:'Der Zugriff wurde vom Backend abgelehnt.',404:'Dieser API-Endpunkt ist im laufenden Backend nicht verfügbar.',422:'Bitte prüfe die Eingaben. Das Backend hat sie nicht akzeptiert.',429:'Zu viele Anfragen. Bitte versuche es später erneut.'};
         const known={'Email already registered':'Diese E-Mail-Adresse ist bereits registriert.','User not found':'Benutzer nicht gefunden.','Invalid password':'Das Passwort ist falsch.'};
         const detail=typeof data.detail==='string'?data.detail:'';
-        throw new ApiError(known[detail]||(detail&&response.status<500?detail:messages[response.status])||'Der Backend-Dienst ist momentan nicht verfügbar.',response.status);
+        if(response.status===404&&path==='/openapi.json')throw new ApiError('Die API-Beschreibung ist nicht erreichbar. Bitte das Backend starten, http://127.0.0.1:8000/docs prüfen und den Frontend-Server nach Konfigurationsänderungen neu starten.',404);
+        const missingRoute=response.status===404&&(!detail||detail==='Not Found');
+        throw new ApiError(known[detail]||(missingRoute?'Der API-Pfad '+path+' fehlt. Bitte die laufende Backend-Version und die API-Konfiguration prüfen.':detail&&response.status<500?detail:messages[response.status])||'Der Backend-Dienst ist momentan nicht verfügbar.',response.status);
       }
       return data;
     }catch(error){
       if(signal?.aborted)throw new DOMException('Abgebrochen','AbortError');
       if(timedOut)throw new ApiError('Die Anfrage dauert zu lange. Bitte versuche es erneut.');
       if(error instanceof ApiError)throw error;
-      throw new ApiError('Das Backend ist nicht erreichbar. Bitte prüfe, ob es gestartet wurde.');
+      throw new ApiError('Das Backend ist nicht erreichbar. Bitte starten und http://127.0.0.1:8000/docs prüfen.');
     }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
   }
   function routes() {
@@ -42,15 +44,25 @@ export function createApiClient({baseURL='/backend',fetcher=globalThis.fetch,aut
     }).catch(error=>{routesPromise=null;throw error;});
     return routesPromise;
   }
+  async function authenticate(action,body,signal){
+    const route=await routes();
+    try{return await request(route.auth+'/'+action,{body,signal});}
+    catch(error){
+      if(error.status!==404||authPrefix||signal?.aborted)throw error;
+      // Nach einem Backend-Wechsel nur einen nachweislich geänderten Pfad erneut aufrufen.
+      routesPromise=null;
+      let current;try{current=await routes();}catch{throw error;}
+      if(current.auth===route.auth)throw error;
+      return request(current.auth+'/'+action,{body,signal});
+    }
+  }
   return {
     async register({name,email,password},signal) {
-      const route=await routes();
-      return request(route.auth+'/register',{body:{username:name.trim(),email:email.trim(),password},signal});
+      return authenticate('register',{username:name.trim(),email:email.trim(),password},signal);
     },
     async login({email,password},signal) {
       token=null;
-      const route=await routes();
-      const data=await request(route.auth+'/login',{body:{email:email.trim(),password},signal});
+      const data=await authenticate('login',{email:email.trim(),password},signal);
       if(!data||(!data.message&&!data.email&&!data.access_token))throw new ApiError('Die Anmeldebestätigung des Backends ist unvollständig.');
       if(data.email&&data.email.toLowerCase()!==email.trim().toLowerCase())throw new ApiError('Die Anmeldebestätigung passt nicht zur eingegebenen E-Mail.');
       token=typeof data.access_token==='string'?data.access_token:null;

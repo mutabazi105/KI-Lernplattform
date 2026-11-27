@@ -48,3 +48,35 @@ test('Abbruch verhindert das Absenden der Zugangsdaten',async()=>{
   try{await assert.rejects(data.client.login({email:'a@example.com',password:'NichtSenden'},controller.signal),error=>error.name==='AbortError');assert(!data.calls.some(call=>call.path.endsWith('/login')));}
   finally{await data.close();}
 });
+
+test('Ein laufender Client erkennt den Wechsel von /auth auf /api/auth',async()=>{
+  let prefix='/auth';const calls=[];
+  const client=createApiClient({fetcher:async(url,options)=>{
+    calls.push({url,body:options.body});
+    if(url.endsWith('/openapi.json'))return Response.json({paths:{[prefix+'/register']:{post:{}},[prefix+'/login']:{post:{}}}});
+    if(url==='/backend'+prefix+'/register')return Response.json({message:'Registriert'});
+    if(url==='/backend'+prefix+'/login')return Response.json({message:'Angemeldet',email:'alex@example.com'});
+    return Response.json({detail:'Not Found'},{status:404});
+  }});
+  await client.register({name:'Alex',email:'alex@example.com',password:'Test12345'});
+  prefix='/api/auth';
+  assert.equal((await client.login({email:'alex@example.com',password:'Test12345'})).email,'alex@example.com');
+  assert.equal(calls.filter(call=>call.url.endsWith('/openapi.json')).length,2);
+  assert.equal(calls.filter(call=>call.url.endsWith('/register')).length,1);
+  assert(calls.some(call=>call.url==='/backend/api/auth/login'));
+});
+
+test('Ein unbekannter Benutzer führt nicht zum erneuten Absenden an denselben Pfad',async()=>{
+  let attempts=0;
+  const client=createApiClient({fetcher:async(url)=>{
+    if(url.endsWith('/openapi.json'))return Response.json({paths:{'/api/auth/register':{post:{}},'/api/auth/login':{post:{}}}});
+    attempts++;return Response.json({detail:'User not found'},{status:404});
+  }});
+  await assert.rejects(client.login({email:'alex@example.com',password:'Test12345'}),/Benutzer nicht gefunden/);
+  assert.equal(attempts,1);
+});
+
+test('Fehlende API-Beschreibung erklärt den notwendigen Backend-Start',async()=>{
+  const client=createApiClient({fetcher:async()=>Response.json({detail:'Not Found'},{status:404})});
+  await assert.rejects(client.register({name:'Alex',email:'alex@example.com',password:'Test12345'}),/8000\/docs/);
+});
