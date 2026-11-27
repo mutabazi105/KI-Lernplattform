@@ -17,11 +17,11 @@ Der Vite-Proxy leitet /backend/* an das Backend weiter. Die API-Pfade werden aus
 - KI-Anfrage: question_text, correct_answer, user_answer
 - KI-Antwort: ai_feedback
 
-Der AI-Zweig wurde hierfür nicht in dev integriert. Bei einem Backend ohne AI-Route zeigt die Oberfläche das verständlich an. Die redaktionelle Erklärung bleibt weiterhin verfügbar.
+Der aktuelle dev-Stand integriert die KI-Route und die MySQL-Anbindung. Bei einer älteren Backend-Version ohne KI-Route zeigt die Oberfläche das verständlich an. Die redaktionelle Erklärung bleibt weiterhin verfügbar.
 
 ## Grenzen des derzeitigen Backends
 
-Das geprüfte Backend speichert Benutzer im Arbeitsspeicher, noch nicht in MySQL. Ein Neustart verliert diese Konten. Es stellt noch keine dauerhafte Sitzung und keine API für Lernfortschritt oder Bewertungen bereit. Diese beiden Daten bleiben ausdrücklich lokal und kontobezogen im Browser. Ein Backend-Token wird, falls geliefert, nur im Arbeitsspeicher gehalten. Ohne Sitzungsprüfung verlangt ein Neuladen eine erneute Anmeldung. Abmelden entfernt die Frontend-Anmeldung; ein serverseitiger Logout-Endpunkt steht noch aus.
+Das aktuelle Backend speichert registrierte Benutzer in MySQL. Dafür müssen die Datenbank learnsmart und die lokale backend/.env eingerichtet sein. Ältere Backend-Versionen verwendeten nur Arbeitsspeicher. Der aktuelle Dienst stellt noch keine dauerhafte Sitzung und keine API für Lernfortschritt oder Bewertungen bereit. Diese beiden Daten bleiben ausdrücklich lokal und kontobezogen im Browser. Ein Backend-Token wird, falls geliefert, nur im Arbeitsspeicher gehalten. Ohne Sitzungsprüfung verlangt ein Neuladen eine erneute Anmeldung. Abmelden entfernt die Frontend-Anmeldung; ein serverseitiger Logout-Endpunkt steht noch aus.
 
 Der AI-Dienst kann bei einem Ollama-Fehler einen allgemeinen Ersatztext liefern. Das Frontend kann aus ai_feedback nicht erkennen, ob der Text tatsächlich vom Sprachmodell stammt.
 
