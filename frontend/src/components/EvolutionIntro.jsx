@@ -37,7 +37,7 @@ export default function EvolutionIntro({ onComplete, ready = true }) {
                 onClick={finish}
                 aria-label="Intro überspringen"
             >
-                Überspringen →
+                Überspringen
             </button>
 
         </div>

@@ -3,16 +3,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
-import Icon from './Icons';
+import Brand from './Brand';
+import TopicSearch from './TopicSearch';
+import {learningAreas} from '../data/learningAreas';
 import { RobotMotion } from './robotMotion';
 import { sceneLayout, targetAtHit } from './bodyTargets';
 import './learning-world.css';
 
 const modelURL = `${import.meta.env.BASE_URL}models/robot.glb`;
-const menus = [
-  ['login','Anmelden'], ['register','Registrieren'], ['resume','Fortsetzen'], ['progress','Lernfortschritt'],
-  ['categories','Themen'], ['quiz','Quiz'], ['recommend','Lerntipps'], ['feedback','KI-Feedback'], ['history','Lernverlauf']
-];
+
 
 class ModelBoundary extends React.Component {
   state = { error: null };
@@ -28,9 +27,14 @@ class ModelBoundary extends React.Component {
 }
 
 function CameraLayout() {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   useLayoutEffect(() => {
-    const { viewHeight, cameraY } = sceneLayout(size.width, size.height);
+    if (!size.width || !size.height) return;
+    const layout = sceneLayout(size.width, size.height);
+    const heading = gl.domElement.closest('.learning-world')?.querySelector('.world-purpose');
+    const safeTop = heading ? heading.getBoundingClientRect().bottom-gl.domElement.getBoundingClientRect().top+28 : 0;
+    const viewHeight = Math.max(layout.viewHeight,1.82*size.height/Math.max(1,layout.foot*size.height-safeTop));
+    const cameraY = (layout.foot-.5)*viewHeight;
     camera.left = -size.width / 2;
     camera.right = size.width / 2;
     camera.top = size.height / 2;
@@ -39,7 +43,7 @@ function CameraLayout() {
     camera.position.set(0, cameraY, 6);
     camera.lookAt(0, cameraY, 0);
     camera.updateProjectionMatrix();
-  }, [camera, size.width, size.height]);
+  }, [camera, gl, size.width, size.height]);
   return null;
 }
 
@@ -119,9 +123,9 @@ function Avatar({ open, hover, paused, reduced, celebration, onPause, onLoaded, 
       const angle = rest.angleTo(bone.quaternion), limit = name.startsWith('Spine') ? .1 : .16;
       if (angle > limit) bone.quaternion.copy(rest.clone().slerp(bone.quaternion,limit/angle));
     }
-    const sway = controller.phase === 'idle' && !hover ? Math.sin(controller.elapsed*1.15)*.024 : 0;
+    const sway = controller.phase === 'idle' && !hover ? Math.sin(controller.elapsed*1.15)*.045 : 0;
     actor.bones.Spine?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),sway));
-    actor.bones.Spine01?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.sin(controller.elapsed*.7)*.025));
+    actor.bones.Spine01?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.sin(controller.elapsed*.7)*.04));
     const canPoint = controller.phase === 'idle' && hover?.element?.isConnected;
     let target = null;
     if (canPoint) {
@@ -154,7 +158,7 @@ function Avatar({ open, hover, paused, reduced, celebration, onPause, onLoaded, 
   </group>;
 }
 
-export default function LearningWorld({ open, progress, level, paused, onPause, celebration, active = true, onReady }) {
+export default function LearningWorld({ open, progress, level, paused, onPause, celebration, active = true, onReady, user, courses, onLogout, onWelcome }) {
   const [revealed,setRevealed] = useState(false), [hover,setHover] = useState(null);
   const [reduced,setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const onLoaded = React.useCallback(() => onReady?.(), [onReady]);
@@ -164,19 +168,22 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     media.addEventListener('change',change);
     return () => media.removeEventListener('change',change);
   }, []);
-  const menu = (entries,side) => entries.map(([id,label],index) => <button key={id}
+  const toggleMotion=()=>{if(reduced){setReduced(false);return;}onPause();};
+  const menus = learningAreas;
+  const menu = (entries,side) => entries.map(({id,name:label,symbol},index) => <button key={id}
     className="glass-menu" style={{'--order':index}}
-    tabIndex={revealed ? 0 : -1} onClick={() => open(id)}
+    tabIndex={revealed ? 0 : -1} onClick={() => open("area:"+id)}
     onPointerEnter={event => setHover({ id,side,element:event.currentTarget })} onPointerLeave={() => setHover(null)}
     onFocus={event => setHover({ id,side,element:event.currentTarget })} onBlur={() => setHover(null)}>
-    <Icon name={id}/><span>{label}</span><i aria-hidden="true">↗</i>
+    <b className="topic-symbol" aria-hidden="true">{symbol}</b><span>{label}</span>
   </button>);
   return <div className={`learning-world ${revealed ? 'menus-ready' : ''} ${paused||reduced ? 'motion-off' : ''}`}
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
-      <div className="world-brand"><Icon name="categories"/><strong>Lernwerk<small>KI-LERNPLATTFORM</small></strong></div>
-      <div className="header-decor" aria-hidden="true"><span><Icon name="bell"/><b/></span><span><Icon name="settings"/></span><span className="language-decor">DE⌄</span></div>
+      <Brand onClick={onWelcome}/>
+      <nav className="header-actions" aria-label="Konto und Informationen"><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button><button onClick={() => open('plans')}>Preise & Abo</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
     </header>
+    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
     <ModelBoundary><Canvas orthographic style={{position:'absolute',inset:0,zIndex:2}} dpr={[1,1.5]}
       camera={{position:[0,1,6],near:.1,far:30,zoom:200}} gl={{alpha:true,antialias:true}}
       fallback={<div className="world-error">Für den 3D-Lernbegleiter wird ein Browser mit WebGL benötigt.</div>}>
@@ -185,14 +192,14 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
       <directionalLight position={[2,4,5]} intensity={2.5} color="#fff7ec"/>
       <directionalLight position={[-3,2,3]} intensity={1.8} color="#c0f2ff"/>
       <Suspense fallback={null}><Avatar open={open} hover={hover} paused={paused||reduced||!active} reduced={reduced}
-        celebration={celebration} onPause={onPause} onLoaded={onLoaded} onReveal={onReveal}/></Suspense>
+        celebration={celebration} onPause={toggleMotion} onLoaded={onLoaded} onReveal={onReveal}/></Suspense>
     </Canvas></ModelBoundary>
-    <nav aria-label="Konto und Fortschritt" className="world-menu left-menu" inert={!revealed ? '' : undefined}>{menu(menus.slice(0,4),'left')}</nav>
-    <nav aria-label="Lernen" className="world-menu right-menu" inert={!revealed ? '' : undefined}>{menu(menus.slice(4),'right')}</nav>
+    <nav aria-label="UI/UX, Künstliche Intelligenz und Data Science" className="world-menu left-menu" inert={!revealed ? '' : undefined}>{menu(menus.filter(area=>area.side==='left'),'left')}</nav>
+    <nav aria-label="Frontend, Backend und Datenbanken" className="world-menu right-menu" inert={!revealed ? '' : undefined}>{menu(menus.filter(area=>area.side==='right'),'right')}</nav>
     <div className="body-accessible"><button onClick={() => open('dashboard')}>Dashboard öffnen</button><button onClick={() => open('profile')}>Profil öffnen</button></div>
     <footer className="world-footer">
-      <button className="motion-control" onClick={onPause} aria-pressed={paused}>{paused ? '▶ Bewegung' : 'Ⅱ Pause'}</button>
-      <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div>
+      <button className="motion-control" onClick={toggleMotion} aria-pressed={paused||reduced}>{paused||reduced ? '▶ Bewegung' : 'Ⅱ Pause'}</button>
+      {user ? <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div> : <div className="guest-progress">6 Lernbereiche · 14 Themen</div>}
       <span className="footer-note">DEIN WISSEN. DEINE ZUKUNFT.</span>
     </footer>
   </div>;

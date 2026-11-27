@@ -116,7 +116,7 @@ export class RobotMotion {
     this.elapsed += delta;
     this.phaseTime += delta;
     this.mixer.update(delta);
-    if (this.phase === 'idle' && this.phaseTime >= 9 && !interacting) {
+    if (this.phase === 'idle' && this.phaseTime >= 2.5 && !interacting) {
       this.play(this.invitationNext ? 'invitation' : 'strength');
       this.invitationNext = !this.invitationNext;
     }

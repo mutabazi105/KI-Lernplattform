@@ -10,7 +10,7 @@ export default function Dialog({ title, onClose, children }) {
   function keyboard(event) {
     if (event.key === 'Escape') onClose();
     if (event.key !== 'Tab') return;
-    const controls = [...panel.current.querySelectorAll('button,input,select,a[href],[tabindex="0"]')]
+    const controls = [...panel.current.querySelectorAll('button,input,textarea,select,a[href],[tabindex="0"]')]
       .filter(element => !element.disabled && element.getClientRects().length);
     const first = controls[0], last = controls.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
