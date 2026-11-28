@@ -4,6 +4,9 @@ import { useGLTF } from '@react-three/drei';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import Brand from './Brand';
+import ThemeToggle from './ThemeToggle';
+import ReadAloudButton from './ReadAloudButton';
+import WorldGuide,{useWorldGuide} from './WorldGuide';
 import TopicSearch from './TopicSearch';
 import {learningAreas} from '../data/learningAreas';
 import { RobotMotion } from './robotMotion';
@@ -158,7 +161,7 @@ function Avatar({ open, hover, paused, reduced, celebration, onPause, onLoaded, 
   </group>;
 }
 
-export default function LearningWorld({ open, progress, level, paused, onPause, celebration, active = true, onReady, user, courses, onLogout, onWelcome }) {
+export default function LearningWorld({ open, progress, level, paused, onPause, celebration, active = true, onReady, user, courses, onLogout, onWelcome, theme, onThemeChange }) {
   const [revealed,setRevealed] = useState(false), [hover,setHover] = useState(null);
   const [reduced,setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const onLoaded = React.useCallback(() => onReady?.(), [onReady]);
@@ -168,6 +171,8 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     media.addEventListener('change',change);
     return () => media.removeEventListener('change',change);
   }, []);
+  const guide=useWorldGuide(active&&revealed);
+  const guideInteraction=event=>{if(event.target.closest?.('.guide-controls'))return;if(event.target.closest?.('button,input,select')||event.target.tagName==='CANVAS')guide.interact();};
   const toggleMotion=()=>{if(reduced){setReduced(false);return;}onPause();};
   const menus = learningAreas;
   const menu = (entries,side) => entries.map(({id,name:label,symbol},index) => <button key={id}
@@ -177,18 +182,18 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     onFocus={event => setHover({ id,side,element:event.currentTarget })} onBlur={() => setHover(null)}>
     <b className="topic-symbol" aria-hidden="true">{symbol}</b><span>{label}</span>
   </button>);
-  return <div className={`learning-world ${revealed ? 'menus-ready' : ''} ${paused||reduced ? 'motion-off' : ''}`}
+  return <div onPointerDownCapture={guideInteraction} onFocusCapture={guideInteraction} className={`learning-world ${revealed ? 'menus-ready' : ''} ${paused||reduced ? 'motion-off' : ''}`}
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
       <Brand onClick={onWelcome}/>
-      <nav className="header-actions" aria-label="Konto und Informationen"><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button><button onClick={() => open('plans')}>Preise & Abo</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
+      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button><button onClick={() => open('plans')}>Preise & Abo</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
     </header>
-    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
+    <div className="world-purpose"><ReadAloudButton/><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
     <ModelBoundary><Canvas orthographic style={{position:'absolute',inset:0,zIndex:2}} dpr={[1,1.5]}
       camera={{position:[0,1,6],near:.1,far:30,zoom:200}} gl={{alpha:true,antialias:true}}
       fallback={<div className="world-error">Für den 3D-Lernbegleiter wird ein Browser mit WebGL benötigt.</div>}>
       <CameraLayout/>
-      <ambientLight intensity={1.3}/><hemisphereLight args={['#f3fbff','#617687',1.7]}/>
+      <ambientLight intensity={theme==='dark'?.75:1.3}/><hemisphereLight args={['#f3fbff','#617687',1.7]}/>
       <directionalLight position={[2,4,5]} intensity={2.5} color="#fff7ec"/>
       <directionalLight position={[-3,2,3]} intensity={1.8} color="#c0f2ff"/>
       <Suspense fallback={null}><Avatar open={open} hover={hover} paused={paused||reduced||!active} reduced={reduced}
@@ -197,6 +202,7 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     <nav aria-label="UI/UX, Künstliche Intelligenz und Data Science" className="world-menu left-menu" inert={!revealed ? '' : undefined}>{menu(menus.filter(area=>area.side==='left'),'left')}</nav>
     <nav aria-label="Frontend, Backend und Datenbanken" className="world-menu right-menu" inert={!revealed ? '' : undefined}>{menu(menus.filter(area=>area.side==='right'),'right')}</nav>
     <div className="body-accessible"><button onClick={() => open('dashboard')}>Dashboard öffnen</button><button onClick={() => open('profile')}>Profil öffnen</button></div>
+    <WorldGuide guide={guide}/>
     <footer className="world-footer">
       <button className="motion-control" onClick={toggleMotion} aria-pressed={paused||reduced}>{paused||reduced ? '▶ Bewegung' : 'Ⅱ Pause'}</button>
       {user ? <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div> : <div className="guest-progress">6 Lernbereiche · 14 Themen</div>}
