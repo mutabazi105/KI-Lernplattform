@@ -1,13 +1,15 @@
 import httpx
+import traceback
+
 
 async def generate_ai_feedback(
     question_text: str,
     correct_answer: str,
     user_answer: str
-) -> str:  # <-- Added '-> str' here
+) -> str:
 
     prompt = f"""
-    Du bist ein hilfreicher Tutor.
+    Du bist ein Tutor für Webentwicklung.
 
     Frage:
     {question_text}
@@ -18,13 +20,18 @@ async def generate_ai_feedback(
     Antwort des Studenten:
     {user_answer}
 
-    Bitte erkläre:
+    Aufgabe:
 
-    1. Warum die Antwort falsch ist
-    2. Warum die richtige Antwort korrekt ist
-    3. Welches Thema wiederholt werden sollte
+    1. Erkläre kurz, warum die Antwort des Studenten falsch ist.
+    2. Erkläre kurz, warum die richtige Antwort korrekt ist.
+    3. Nenne ein Thema zum Wiederholen.
 
-    Halte dich unter 100 Wörtern.
+    WICHTIG:
+    - Die richtige Antwort ist immer korrekt.
+    - Behaupte niemals, dass die richtige Antwort falsch ist.
+    - Antworte einfach und verständlich für Anfänger.
+    - Maximal 4 kurze Sätze.
+    - Antworte auf Deutsch.
     """
 
     try:
@@ -35,19 +42,35 @@ async def generate_ai_feedback(
                 json={
                     "model": "llama3.2:3b",
                     "prompt": prompt,
-                    "stream": False
+                    "stream": False,
+                    "options": {
+                        "num_predict": 180,
+                        "temperature": 0.2
+                    }
                 },
                 timeout=60.0
             )
 
+            response.raise_for_status()
+
             data = response.json()
+
+            print("OLLAMA RESPONSE:")
+            print(data)
 
             return data.get(
                 "response",
                 "Kein Feedback generiert."
             )
 
-    except Exception:
+    except Exception as e:
+
+        print("========== AI ERROR ==========")
+        print(type(e))
+        print(str(e))
+        traceback.print_exc()
+        print("=============================")
+
         return (
             "Bitte überprüfe die richtige Antwort "
             "in deinen Lernmaterialien."
