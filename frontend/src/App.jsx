@@ -13,6 +13,7 @@ import EvolutionIntro from './components/EvolutionIntro';
 import Dialog from './components/Dialog';
 import Reviews from './components/Reviews';
 import Login from './pages/Login';
+import PasswordRecovery from './pages/PasswordRecovery';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
@@ -29,14 +30,14 @@ import {pagePaths,pageForPath,publicPages} from './data/pageRoutes';
 import {billing,liveBilling} from './services/billing';
 import {hasLearningAccess,subscriptionLabel} from './data/subscription';
 const LearningWorld = React.lazy(()=>import('./components/LearningWorld'));
-const titles={login:'Anmelden',register:'Registrieren',about:'Über Lernwerk',privacy:'Datenschutz',imprint:'Impressum',topic:'Thema entdecken'};
+const titles={recovery:'Passwort zurücksetzen',login:'Anmelden',register:'Registrieren',about:'Über Lernwerk',privacy:'Datenschutz',imprint:'Impressum',topic:'Thema entdecken'};
 const validProgress=value=>({done:Array.isArray(value.done)?value.done.filter(index=>Number.isInteger(index)&&questions[index]):[],history:Array.isArray(value.history)?value.history.filter(item=>item&&questions[item.index]&&typeof item.ok==='boolean'):[]});
 
 export default function App() {
   const encouragement=useEncouragement();
   const theme=useTheme();
   const [user,setUser]=useState(null),[progress,setProgress]=useState(()=>validProgress({}));
-  const [view,setView]=useState(()=>pageForPath(window.location.pathname)),[page,setPage]=useState(null),[topic,setTopic]=useState(courses[0].id),[step,setStep]=useState(0),[selected,setSelected]=useState([]),[graded,setGraded]=useState(false);
+  const [view,setView]=useState(()=>pageForPath(window.location.pathname)),[page,setPage]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).has('reset-password')?'recovery':null),[topic,setTopic]=useState(courses[0].id),[step,setStep]=useState(0),[selected,setSelected]=useState([]),[graded,setGraded]=useState(false);
   const [entered,setEntered]=useState(()=>window.location.pathname!=='/'),[evolution,setEvolution]=useState(false),[ready,setReady]=useState(false),[paused,setPaused]=useState(false),[celebration,setCelebration]=useState(0),[error,setError]=useState(''),[storageError,setStorageError]=useState('');
   const [busy,setBusy]=useState(false),authRequest=useRef(null);
   useEffect(()=>()=>authRequest.current?.abort(),[]);
@@ -110,7 +111,8 @@ export default function App() {
     {evolution?<EvolutionIntro ready={ready} onComplete={()=>setEvolution(false)}/>:!entered&&<button className="intro" onClick={()=>{setEntered(true);setEvolution(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);}} aria-label="Lernwerk öffnen"><div className="space"><div className="orbit one"/><div className="orbit two"/><div className="flight"><Robot intro/></div></div><div className="welcome"><span>LERNWERK · PROGRAMMIEREN LERNEN MIT KI</span><h1>Dein Einstieg.<br/>Dein nächstes Level.</h1><p>Sechs Lernbereiche entdecken und Schritt für Schritt lernen.</p><b>Lernwelt öffnen</b></div></button>}
     {page&&<Dialog title={titles[page]} onClose={close}><span className="eyebrow">LERNWERK</span><h2>{page==='topic'?course.name:titles[page]}</h2>
       {error&&<p className="form-error" role="alert">{error}</p>}
-      {page==='login'&&<Login busy={busy} onLogin={data=>authenticate(data)} onRegister={()=>open('register')}/>}
+      {page==='login'&&<Login busy={busy} onLogin={data=>authenticate(data)} onRegister={()=>open('register')} onForgotPassword={()=>open('recovery')}/>}
+      {page==='recovery'&&<PasswordRecovery onLogin={()=>open('login')}/>}
       {page==='register'&&<Register busy={busy} onRegister={data=>authenticate(data,true)} onLogin={()=>open('login')}/>}
     </Dialog>}
     {!entered&&!evolution&&<div className="welcome-tools"><ThemeToggle mode={theme.mode} onToggle={theme.toggle}/><ReadAloudButton target=".welcome"/></div>}

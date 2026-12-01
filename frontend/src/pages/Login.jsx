@@ -1,5 +1,5 @@
 import React from 'react';
-export default function Login({ onLogin, onRegister, busy }) {
+export default function Login({ onLogin, onRegister, onForgotPassword, busy }) {
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -39,6 +39,8 @@ export default function Login({ onLogin, onRegister, busy }) {
                     autoComplete="current-password"
                 />
             </label>
+
+            <button type="button" className="textbutton" onClick={onForgotPassword}>Passwort vergessen?</button>
 
             <button type="submit" className="primary">
                 Anmelden
