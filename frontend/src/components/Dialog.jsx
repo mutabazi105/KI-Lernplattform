@@ -1,3 +1,4 @@
+import ReadAloudButton from './ReadAloudButton';
 import React, { useEffect, useRef } from 'react';
 
 export default function Dialog({ title, onClose, children }) {
@@ -19,6 +20,7 @@ export default function Dialog({ title, onClose, children }) {
   return <div className="overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={panel} className="sheet" role="dialog" aria-modal="true" aria-label={title} onKeyDown={keyboard}>
       <button className="close" onClick={onClose} aria-label="Schließen">×</button>
+      <ReadAloudButton/>
       {children}
     </section>
   </div>;
