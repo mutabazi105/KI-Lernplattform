@@ -9,9 +9,9 @@ export function useEncouragement(){
   controller.current=player;setState({enabled:player.enabled,event:null});
   const warmVoices=()=>window.speechSynthesis?.getVoices();warmVoices();
   window.speechSynthesis?.addEventListener('voiceschanged',warmVoices);
-  const interrupt=()=>player.stop();for(const name of ['lernwerk:reading-start','lernwerk:guide-start'])window.addEventListener(name,interrupt);
+  const interrupt=()=>player.stop();window.addEventListener('lernwerk:guide-start',interrupt);
   const hide=()=>{if(document.hidden)player.stop();};document.addEventListener('visibilitychange',hide);
-  return()=>{controller.current=null;player.destroy();for(const name of ['lernwerk:reading-start','lernwerk:guide-start'])window.removeEventListener(name,interrupt);window.speechSynthesis?.removeEventListener('voiceschanged',warmVoices);document.removeEventListener('visibilitychange',hide);};
+  return()=>{controller.current=null;player.destroy();window.removeEventListener('lernwerk:guide-start',interrupt);window.speechSynthesis?.removeEventListener('voiceschanged',warmVoices);document.removeEventListener('visibilitychange',hide);};
  },[]);
  return {...state,celebrate:options=>controller.current?.celebrate(options),stop:()=>controller.current?.stop(),toggle:()=>controller.current?.toggle()};
 }

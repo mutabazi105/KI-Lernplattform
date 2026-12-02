@@ -4,9 +4,10 @@ import { courses } from '../src/data/courses.js';
 import { reviewStore } from '../src/data/portalStore.js';
 const memory=new Map();
 globalThis.localStorage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
-test('Vierzehn Unterthemen besitzen vollständige Lerntexte und Codebeispiele',()=>{
-  assert.equal(courses.length,14);
-  assert.equal(new Set(courses.map(course=>course.id)).size,14);
+test('HTML und PHP behalten vollständige Lerntexte und Codebeispiele',()=>{
+  assert.equal(courses.length,2);
+  assert.deepEqual(courses.map(course=>course.id),['html','php']);
+  assert.equal(new Set(courses.map(course=>course.id)).size,2);
   for(const course of courses){
     assert(course.lessons.length>=2);
     for(const lesson of course.lessons){assert(lesson.explanation.length>=3);assert(lesson.mistake.length>50);assert(lesson.exercise.length>50);assert(lesson.solution.length>50);}

@@ -25,11 +25,11 @@ Das Team-Backend muss für Anmeldung, Fragen, Ergebnisse und KI separat laufen. 
 
 ## Erhaltene Funktionen
 
-Willkommensanimation, interaktiver Roboter, sechs Lernbereiche mit Suche, 14 Unterthemen, Tag-/Nachtmodus, Anmeldung und Registrierung, Profil, Datenbankfragen, serverseitige Auswertung, KI-Erklärungen, Dashboard, Bewertungen, Konfetti und Sprachermutigung. Die Passwort-Wiederherstellung ist als Oberfläche vorbereitet und benötigt die Team-Endpunkte und E-Mail-Versand.
+Willkommensanimation, interaktiver Roboter, sechs Lernbereiche mit Suche, vollständige Lerninhalte für HTML und PHP und eine Übersicht aller 14 Themen im Dashboard, Tag-/Nachtmodus, Anmeldung und Registrierung, Profil, Datenbankfragen, serverseitige Auswertung, KI-Erklärungen, Dashboard, Bewertungen, Konfetti und Sprachermutigung.
 
-Die Lautsprecher-Schaltfläche steht ausschließlich im jeweiligen Unterrichtsabschnitt. Sie liest dessen Lerntext auf Deutsch und überspringt Code, Schaltflächen und Formulare. Erneuter Klick oder Verlassen des Abschnitts stoppt das Vorlesen. Die eigenständige Sprachhilfe des Roboters und die Ermutigung bleiben erhalten.
+Die Sprachhilfe des Roboters und die gesprochene Ermutigung bleiben erhalten.
 
-Fragen und Lernverlauf kommen ausschließlich von der API. Eine leere Datenbank oder ein API-Fehler erzeugt keine lokalen Ersatzfragen. Für die noch fehlenden Backend-Informationen siehe DATENBANK-FRAGEN.md; für den abgestimmten Passwort-Vertrag siehe PASSWORT-WIEDERHERSTELLUNG.md.
+Fragen und Lernverlauf kommen ausschließlich von der API. Eine leere Datenbank oder ein API-Fehler erzeugt keine lokalen Ersatzfragen. Speichern und Lernverlauf benötigen die echte Benutzer-ID aus der Anmeldung. KI-Feedback benötigt eine geprüfte Lösung vom Backend.
 
 Es gibt hier keinen Python-Dienst, kein SQL-Schema und keine zweite Datenbank-Anwendung. Preis-, Abo- und Kündigungsfunktionen wurden auf Wunsch entfernt.
 

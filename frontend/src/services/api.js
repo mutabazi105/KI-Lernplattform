@@ -61,18 +61,6 @@ export function createApiClient({baseURL='/backend',fetcher=globalThis.fetch,aut
       if(!/^\/api\/(categories\/|questions\/|quiz\/submit|quiz\/history\/\d+)$/.test(path))throw new ApiError('Ungültiger Lern-API-Pfad.');
       return request(path,{body,signal});
     },
-    async recoverPassword(action,body,signal) {
-      if(!['forgot-password','reset-password'].includes(action))throw new ApiError('Ungültige Passwort-Anfrage.');
-      const path='/api/auth/'+action;
-      const schema=await request('/openapi.json',{signal});
-      if(!schema.paths?.[path]?.post)throw new ApiError('Die Passwort-Wiederherstellung ist noch nicht verfügbar. Das Projektteam muss zuerst den E-Mail-Versand und die Wiederherstellungs-API bereitstellen.');
-      try{return await request(path,{body,signal});}
-      catch(error){
-        if(error.name==='AbortError')throw error;
-        if(error.status===429)throw new ApiError('Zu viele Anfragen. Bitte versuche es später erneut.',429);
-        throw new ApiError(action==='reset-password'?'Der Link ist ungültig oder abgelaufen, oder der Dienst ist nicht erreichbar. Bitte fordere einen neuen Link an.':'Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es später erneut.',error.status);
-      }
-    },
     async register({name,email,password},signal) {
       return authenticate('register',{username:name.trim(),email:email.trim(),password},signal);
     },

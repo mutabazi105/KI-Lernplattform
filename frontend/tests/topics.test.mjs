@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {courses} from '../src/data/courses.js';
-import {learningAreas,findTopics} from '../src/data/learningAreas.js';
+import {learningAreas,findTopics,dashboardTopics} from '../src/data/learningAreas.js';
 import {pagePaths,pageForPath} from '../src/data/pageRoutes.js';
-test('Sechs Bereiche ordnen alle Unterthemen genau einmal der richtigen Seite zu',()=>{
+test('Sechs Bereiche bleiben erhalten; nur HTML und PHP sind aktive Unterthemen',()=>{
  assert.deepEqual(learningAreas.filter(area=>area.side==='right').map(area=>area.id),['frontend','backend','datenbanken']);
  assert.deepEqual(learningAreas.filter(area=>area.side==='left').map(area=>area.id),['ui-ux','ki','data-science']);
  const ids=learningAreas.flatMap(area=>area.topics);
- assert.equal(new Set(ids).size,courses.length);
- assert.deepEqual([...ids].sort(),courses.map(course=>course.id).sort());
+ assert.equal(new Set(ids).size,14);
+ assert.deepEqual([...ids].sort(),dashboardTopics.map(topic=>topic.id).sort());
+ assert.deepEqual(courses.map(course=>course.id),['html','php']);
  for(const area of learningAreas)assert.equal(pageForPath(pagePaths['area:'+area.id]),'area:'+area.id);
 });
 test('Suche findet Titel, Bereiche und Unterthemen ohne Großschreibungsabhängigkeit',()=>{
- for(const [query,id] of [['  MYSQL ','sql'],['figma','figma'],['deep learning','deep-learning'],['KUNSTLICHE','machine-learning'],['Datenanalyse','pandas'],['Frontend HTML','html']])assert(findTopics(courses,query).some(course=>course.id===id),query);
+ for(const [query,id] of [[' HTML ','html'],['php','php'],['Frontend HTML','html'],['Backend PHP','php']])assert(findTopics(courses,query).some(course=>course.id===id),query);
  assert.equal(findTopics(courses,'nicht-vorhanden-123').length,0);
+ assert.equal(findTopics(courses,'CSS').length,0);
+ assert.equal(dashboardTopics.length,14);
+ assert.deepEqual(dashboardTopics.filter(topic=>topic.available).map(topic=>topic.id),['html','php']);
 });

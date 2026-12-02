@@ -42,15 +42,23 @@ function CameraLayout() {
   useLayoutEffect(() => {
     if (!size.width || !size.height) return;
     const layout = sceneLayout(size.width, size.height);
-    const heading = gl.domElement.closest('.learning-world')?.querySelector('.world-purpose');
-    const safeTop = heading ? heading.getBoundingClientRect().bottom-gl.domElement.getBoundingClientRect().top+28 : 0;
-    const viewHeight = Math.max(layout.viewHeight,1.82*size.height/Math.max(1,layout.foot*size.height-safeTop));
-    const cameraY = (layout.foot-.5)*viewHeight;
+    const world = gl.domElement.closest('.learning-world');
+    const heading = world?.querySelector('.world-purpose');
+    const safeTop = heading ? heading.getBoundingClientRect().bottom-gl.domElement.getBoundingClientRect().top+8 : 0;
+    // Den freien Raum bis zum unteren Rand nutzen; Kopf und Füße bleiben vollständig sichtbar.
+    const foot = Math.min(.95, layout.foot + .085);
+    const heightLimit = 1.82*size.height/Math.max(1,foot*size.height-safeTop);
+    const widthLimit = .72*size.height/Math.max(1,size.width*.52);
+    const viewHeight = Math.max(heightLimit,widthLimit);
+    const cameraY = (foot-.5)*viewHeight;
     camera.left = -size.width / 2;
     camera.right = size.width / 2;
     camera.top = size.height / 2;
     camera.bottom = -size.height / 2;
     camera.zoom = size.height / viewHeight;
+    world?.style.setProperty('--robot-ankle-y', (foot*size.height-.13*camera.zoom)+'px');
+    world?.style.setProperty('--robot-ankle-x', (.25*camera.zoom+12)+'px');
+    world?.style.setProperty('--robot-text-offset', (.36*camera.zoom)+'px');
     camera.position.set(0, cameraY, 6);
     camera.lookAt(0, cameraY, 0);
     camera.updateProjectionMatrix();
@@ -194,9 +202,11 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
       <Brand onClick={onWelcome}/><TopicSearch courses={courses} onOpen={open}/>
-      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
+      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : null}</nav>
     </header>
-    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p></div>
+    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p className="world-tagline">Dein Wissen. Deine Zukunft.</p></div>
+    <div className="world-side-note note-left"><p>Wähle ein Thema und lies die Lerntexte kostenlos – ganz in deinem eigenen Tempo.</p></div>
+    <div className="world-side-note note-right"><p>{user ? 'Profil: Quizfragen üben. Dashboard: deinen Lernfortschritt ansehen.' : 'Profil: Quizfragen üben. Dashboard: Lernfortschritt ansehen. Beide sind nach der Anmeldung zugänglich – klicke dafür auf „Profil“.'}</p></div>
     <ModelBoundary><Canvas orthographic style={{position:'absolute',inset:0,zIndex:2}} dpr={[1,1.5]}
       camera={{position:[0,1,6],near:.1,far:30,zoom:200}} gl={{alpha:true,antialias:true}}
       fallback={<div className="world-error">Für den 3D-Lernbegleiter wird ein Browser mit WebGL benötigt.</div>}>
@@ -211,10 +221,9 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     <nav aria-label="Frontend, Backend und Datenbanken" className="world-menu right-menu" inert={!revealed ? '' : undefined}>{menu(menus.filter(area=>area.side==='right'),'right')}</nav>
     <div className="body-accessible"><button onClick={() => open('dashboard')}>Dashboard öffnen</button><button onClick={() => open('profile')}>Profil öffnen</button></div>
     <WorldGuide guide={guide}/>
+    <div className="robot-motion-controls"><button className="motion-control" onClick={toggleMotion} aria-pressed={paused||reduced} aria-label={paused||reduced ? 'Bewegung fortsetzen' : 'Bewegung pausieren'} title={paused||reduced ? 'Bewegung fortsetzen' : 'Bewegung pausieren'}><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{paused||reduced ? <path d="m8 5 11 7-11 7Z"/> : <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>}</svg></button></div>
     <footer className="world-footer">
-      <button className="motion-control" onClick={toggleMotion} aria-pressed={paused||reduced}>{paused||reduced ? '▶ Bewegung' : 'Ⅱ Pause'}</button>
       {user ? <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div> : null}
-      <span className="footer-note">DEIN WISSEN. DEINE ZUKUNFT.</span>
     </footer>
   </div>;
 }

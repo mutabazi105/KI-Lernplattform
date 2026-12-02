@@ -20,3 +20,13 @@ test('Quiz-Anfrage verwendet ausschließlich Backend-IDs und enthält keine loka
   assert.deepEqual(JSON.parse(calls[0].options.body),body);
   assert.throws(()=>api.learning('/unbekannt',{}));
 });
+
+ test('Nur HTML- und PHP-Fragen und deren Lernverlauf werden für die aktive Version übernommen',()=>{
+  const categories=[{category_id:1,category_name:'HTML'},{category_id:2,category_name:'CSS'},{category_id:3,category_name:'PHP'}];
+  const rows=categories.map(c=>({question_id:c.category_id*10,category_id:c.category_id,question_text:c.category_name,answer_options:[{answer_id:c.category_id*100,answer_text:'Aus der API'}]}));
+  const questions=normalizeCatalog(categories,rows);
+  assert.deepEqual(questions.map(q=>q.topicId),['html','php']);
+  assert.deepEqual(questions.map(q=>q.answerIds),[[100],[300]]);
+  const result=normalizeHistory({quiz_history:[{attempt_id:1,started_at:'2026-12-02',results:rows.map(q=>({question_id:q.question_id,is_correct:true}))}]},questions);
+  assert.deepEqual(result.done,[0,1]);assert.equal(result.history.length,2);
+ });

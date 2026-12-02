@@ -29,6 +29,6 @@ export function sceneLayout(width, height, imageWidth = 1672, imageHeight = 941)
   // Match the image's bottom-aligned crop and keep the feet on the central stage.
   const foot = THREE.MathUtils.clamp(1 - .125 * imageHeight * scale / height, .76, .89);
   const aspect = width / height;
-  const viewHeight = aspect < .8 ? 3.3 : aspect < 1.2 ? 2.8 : 2.45;
+  const viewHeight = aspect < .8 ? 2.3 : aspect < 1.2 ? 2.1 : 1.95;
   return { viewHeight, cameraY: (foot - .5) * viewHeight, foot };
 }
