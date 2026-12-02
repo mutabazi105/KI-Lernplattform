@@ -1,3 +1,25 @@
 .area-index{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.area-index a{padding:10px 16px;border:1px solid #9ad8e9;border-radius:12px;background:#173f59;color:white;text-decoration:none}.area-topic{scroll-margin-top:24px;border-top:1px solid #bbdbe5;margin-top:36px;padding-top:22px}.area-topic>h2{font-size:30px}.area-topic>.primary{margin-bottom:22px}.area-page a{color:#176d8f}.area-page .area-index a{color:white}.grouped-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 5% 28px}.grouped-topics>section{padding:14px;border:1px solid #c3dfe8;border-radius:14px;background:#f8fcff}.grouped-topics h2{font-size:16px;margin:0 0 12px}.grouped-topics .course-tabs{padding:0;gap:7px;flex-wrap:wrap;overflow:visible}.grouped-topics .course-tabs button{font-size:13px;padding:9px 12px}.portal .world-purpose{z-index:5}.topic-search{position:relative;pointer-events:auto;max-width:410px;margin:15px auto 0;text-align:left}.topic-search label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}.topic-search>div:first-of-type{display:flex;background:#f9fdfff2;border:1px solid #79bbd0;border-radius:12px;box-shadow:0 5px 16px #17385518;overflow:hidden}.portal #topic-search{width:100%;min-width:0;padding:12px;margin:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;color:#173855;font:inherit;font-size:13px}.topic-search>div:first-of-type:focus-within{border-color:#167a9e;box-shadow:0 0 12px #2397b74d}.topic-search button{cursor:pointer}.topic-search>div>button{border:0;background:transparent;color:#173855;padding:8px 12px}.topic-search-results{position:absolute;top:100%;left:0;right:0;max-height:310px;overflow:auto;margin-top:5px;padding:9px;background:#f4fbff;border:1px solid #79bbd0;border-radius:12px;box-shadow:0 12px 24px #17385533}.topic-search-results p{font-size:12px!important;margin:5px 8px 10px!important}.topic-search-results button{display:block;width:100%;text-align:left;border-radius:8px}.topic-search-results button:hover,.topic-search-results button:focus-visible{background:#d8edf7}.topic-search-results small{display:block;margin-top:4px}.portal .glass-menu>span{min-width:0;overflow-wrap:anywhere;line-height:1.2}.area-page :is(pre,code){max-width:100%}
 @media(max-width:850px){.grouped-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.topic-search{margin-top:10px;max-width:330px}.portal #topic-search{font-size:12px;padding:10px}.portal .world-menu{top:44%}.portal .right-menu{top:41%}.portal .glass-menu{gap:4px}.portal .glass-menu .topic-symbol{display:none}.portal .glass-menu>span{font-size:12px;hyphens:auto}.grouped-topics{grid-template-columns:1fr;padding:0 4% 20px}.area-topic>h2{font-size:25px}}
+
+/* Kompakte Kopfleiste mit aufklappbarer mobiler Suche. */
+.portal .world-header{gap:20px;z-index:8}
+.world-header .topic-search{flex:1;max-width:330px;min-width:160px;margin:0}
+.world-header .topic-search>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.world-header .search-toggle{display:none}
+.world-header .header-actions{max-width:none;flex-shrink:0}
+.world-header .topic-search-results{min-width:280px}
+.portal .world-purpose{top:105px}
+@media(max-width:1100px){.portal .world-header{gap:10px}.world-header .user-badge{display:none}.world-header .topic-search{max-width:250px}}
+@media(max-width:750px){
+ .portal .world-header{align-items:center;gap:8px;flex-wrap:wrap}
+ .world-header .topic-search{position:static;flex:0 0 auto;min-width:0;margin-left:auto}
+ .world-header .search-toggle{display:grid;place-items:center;width:34px;height:34px;padding:6px;border:1px solid #9ad8e9;border-radius:50%;background:#143c56;color:white}
+ .world-header .topic-search>div{display:none}
+ .world-header .search-expanded>div:first-of-type{display:flex;position:absolute;top:calc(100% + 10px);left:0;right:0}
+ .world-header .search-expanded .topic-search-results{display:block;top:calc(100% + 54px);left:0;right:0;min-width:0}
+ .world-header .header-actions{gap:5px;max-width:none}
+ .world-header .header-actions button{padding:7px 8px}
+ .portal .world-purpose{top:115px}
+ .portal .world-menu{top:37%}.portal .right-menu{top:34%}
+}

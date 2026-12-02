@@ -193,10 +193,10 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
   return <div onPointerDownCapture={guideInteraction} onFocusCapture={guideInteraction} className={`learning-world ${revealed ? 'menus-ready' : ''} ${paused||reduced ? 'motion-off' : ''}`}
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
-      <Brand onClick={onWelcome}/>
-      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
+      <Brand onClick={onWelcome}/><TopicSearch courses={courses} onOpen={open}/>
+      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
     </header>
-    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
+    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p></div>
     <ModelBoundary><Canvas orthographic style={{position:'absolute',inset:0,zIndex:2}} dpr={[1,1.5]}
       camera={{position:[0,1,6],near:.1,far:30,zoom:200}} gl={{alpha:true,antialias:true}}
       fallback={<div className="world-error">Für den 3D-Lernbegleiter wird ein Browser mit WebGL benötigt.</div>}>
@@ -213,7 +213,7 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     <WorldGuide guide={guide}/>
     <footer className="world-footer">
       <button className="motion-control" onClick={toggleMotion} aria-pressed={paused||reduced}>{paused||reduced ? '▶ Bewegung' : 'Ⅱ Pause'}</button>
-      {user ? <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div> : <div className="guest-progress">6 Lernbereiche · 14 Themen</div>}
+      {user ? <div className="world-progress"><span>STUFE {level+1} / 10</span><strong>{progress}%</strong><progress max="100" value={progress} aria-label="Lernfortschritt"/></div> : null}
       <span className="footer-note">DEIN WISSEN. DEINE ZUKUNFT.</span>
     </footer>
   </div>;
