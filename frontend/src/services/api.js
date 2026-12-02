@@ -57,6 +57,10 @@ export function createApiClient({baseURL='/backend',fetcher=globalThis.fetch,aut
     }
   }
   return {
+    learning(path,body,signal){
+      if(!/^\/api\/(categories\/|questions\/|quiz\/submit|quiz\/history\/\d+)$/.test(path))throw new ApiError('Ungültiger Lern-API-Pfad.');
+      return request(path,{body,signal});
+    },
     async recoverPassword(action,body,signal) {
       if(!['forgot-password','reset-password'].includes(action))throw new ApiError('Ungültige Passwort-Anfrage.');
       const path='/api/auth/'+action;
@@ -78,16 +82,18 @@ export function createApiClient({baseURL='/backend',fetcher=globalThis.fetch,aut
       if(!data||(!data.message&&!data.email&&!data.access_token))throw new ApiError('Die Anmeldebestätigung des Backends ist unvollständig.');
       if(data.email&&data.email.toLowerCase()!==email.trim().toLowerCase())throw new ApiError('Die Anmeldebestätigung passt nicht zur eingegebenen E-Mail.');
       token=typeof data.access_token==='string'?data.access_token:null;
-      return {name:data.username||email.trim().split('@')[0],email:data.email||email.trim().toLowerCase()};
+      return {name:data.username||email.trim().split('@')[0],email:data.email||email.trim().toLowerCase(),...(Number.isInteger(data.user_id??data.id)?{id:data.user_id??data.id}:{})};
     },
-    async feedback({question,correctAnswers,userAnswers},signal) {
+    async feedback({question,correctAnswers,userAnswers,isCorrect},signal) {
+      if(!Array.isArray(correctAnswers)||!correctAnswers.length)throw new ApiError('Die geprüfte Lösung fehlt. Eine KI-Erklärung kann noch nicht angefordert werden.');
       const route=await routes();
       if(!route.feedback)throw new ApiError('Dieses Backend bietet noch keinen KI-Feedback-Endpunkt an.');
-      const data=await request(route.feedback,{body:{question_text:question,correct_answer:correctAnswers.join('\n'),user_answer:userAnswers.join('\n')},signal,timeout:75000});
+      const context=typeof isCorrect==='boolean'?'Backend-Bewertung: Die Antwort ist '+(isCorrect?'richtig. Bestätige und erkläre, warum sie richtig ist.':'falsch. Erkläre den Fehler und den richtigen Lösungsweg.')+'\n\n':'';
+      const data=await request(route.feedback,{body:{question_text:context+question,correct_answer:correctAnswers.join('\n'),user_answer:userAnswers.join('\n')},signal,timeout:75000});
       if(typeof data.ai_feedback!=='string'||!data.ai_feedback.trim())throw new ApiError('Der Feedback-Dienst hat keine Erklärung zurückgegeben.');
+      if(['Bitte überprüfe die richtige Antwort in deinen Lernmaterialien.','Kein Feedback generiert.'].includes(data.ai_feedback.trim()))throw new ApiError('Der KI-Dienst konnte keine Erklärung erzeugen. Bitte versuche es später erneut.');
       return data.ai_feedback;
     },
-    billing(path,body,signal){if(typeof path!=="string"||!path.startsWith("/")||path.startsWith("//"))throw new ApiError("Ungültiger API-Pfad für die Abrechnung.");return request(path,{body,signal});},
     clearSession(){token=null;}
   };
 }

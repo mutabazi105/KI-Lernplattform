@@ -6,7 +6,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RobotMotion, prepareClips } from '../src/components/robotMotion.js';
 import { targetAtHit, sceneLayout } from '../src/components/bodyTargets.js';
-import { questions } from '../src/data/questions.js';
+
 import { getEvolutionStage } from '../src/data/evolutionStages.js';
 
 // Strukturtests prüfen ohne Texturdekodierung; die Browserprüfung kontrolliert die Materialien.
@@ -70,7 +70,7 @@ test('feet remain aligned with the image stage across mobile, tablet and desktop
   }
 });
 test('Lernfortschritt durchläuft zehn Entwicklungsstufen', () => {
-  assert(questions.length>=10);
+
   for (let stage=1;stage<=10;stage++) assert.equal(getEvolutionStage(stage*10).id,stage);
 });
 

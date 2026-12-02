@@ -5,7 +5,6 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import Brand from './Brand';
 import ThemeToggle from './ThemeToggle';
-import ReadAloudButton from './ReadAloudButton';
 import WorldGuide,{useWorldGuide} from './WorldGuide';
 import TopicSearch from './TopicSearch';
 import {learningAreas} from '../data/learningAreas';
@@ -14,6 +13,15 @@ import { sceneLayout, targetAtHit } from './bodyTargets';
 import './learning-world.css';
 
 const modelURL = `${import.meta.env.BASE_URL}models/robot.glb`;
+function originalTextureLoader(loader) {
+  loader.register(parser => {
+    // Eingebettete Originalbilder über den Bild-Loader laden, damit fehlgeschlagene
+    // ImageBitmap-Decodierung die farbige Textur nicht still durch Weiß ersetzt.
+    parser.textureLoader = new THREE.TextureLoader(parser.options.manager);
+    parser.textureLoader.setCrossOrigin(parser.options.crossOrigin);
+    return { name: 'LERNWERK_original_textures' };
+  });
+}
 
 
 class ModelBoundary extends React.Component {
@@ -65,7 +73,7 @@ function FootHalo({ paused }) {
 }
 
 function Avatar({ open, hover, paused, reduced, celebration, onPause, onLoaded, onReveal }) {
-  const source = useGLTF(modelURL);
+  const source = useGLTF(modelURL, true, true, originalTextureLoader);
   const { camera, size, gl } = useThree();
   const actor = useMemo(() => {
     const scene = clone(source.scene);
@@ -186,14 +194,14 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
       <Brand onClick={onWelcome}/>
-      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button><button onClick={() => open('plans')}>Preise & Abo</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
+      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span><button onClick={() => open('about')}>Über uns</button>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : <button onClick={() => open('login')}>Anmelden</button>}</nav>
     </header>
-    <div className="world-purpose"><ReadAloudButton/><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
+    <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p>{user ? 'Wähle ein Thema oder öffne deinen persönlichen Lernbereich.' : 'Sechs Lernbereiche entdecken – Grundlagen frei lesen und gezielt üben.'}</p><TopicSearch courses={courses} onOpen={open}/></div>
     <ModelBoundary><Canvas orthographic style={{position:'absolute',inset:0,zIndex:2}} dpr={[1,1.5]}
       camera={{position:[0,1,6],near:.1,far:30,zoom:200}} gl={{alpha:true,antialias:true}}
       fallback={<div className="world-error">Für den 3D-Lernbegleiter wird ein Browser mit WebGL benötigt.</div>}>
       <CameraLayout/>
-      <ambientLight intensity={theme==='dark'?.75:1.3}/><hemisphereLight args={['#f3fbff','#617687',1.7]}/>
+      <ambientLight intensity={1.3}/><hemisphereLight args={['#f3fbff','#617687',1.7]}/>
       <directionalLight position={[2,4,5]} intensity={2.5} color="#fff7ec"/>
       <directionalLight position={[-3,2,3]} intensity={1.8} color="#c0f2ff"/>
       <Suspense fallback={null}><Avatar open={open} hover={hover} paused={paused||reduced||!active} reduced={reduced}
