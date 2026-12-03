@@ -86,5 +86,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 
     return {
         "message": "Login erfolgreich.",
+        "user_id": existing_user.user_id,
+        "username": existing_user.username,
         "email": existing_user.email
     }

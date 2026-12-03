@@ -1,10 +1,10 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {api} from './api';
-import {normalizeCatalog,normalizeHistory} from './learningData';
+import {normalizeCatalog,normalizeHistory,normalizeSubmission} from './learningData';
 const empty=()=>({done:[],history:[]});
 export default function useLearningDatabase(user,topic,step){
   const [questions,setQuestions]=useState([]),[progress,setProgress]=useState(empty),[loading,setLoading]=useState(false),[error,setError]=useState(''),[progressError,setProgressError]=useState(''),[result,setResult]=useState(null),[grading,setGrading]=useState(false);
-  const request=useRef(null),owner=useRef(user?.email);owner.current=user?.email;
+  const attempt=useRef(null),request=useRef(null),owner=useRef(user?.email);owner.current=user?.email;
   const refreshProgress=useCallback(async(signal,catalog=questions)=>{
     if(!user)return;
     if(!Number.isInteger(user.id)||user.id<1){setProgressError('Dein Lernverlauf ist für dieses Konto derzeit nicht verfügbar. Bitte kontaktiere das Projektteam.');return;}
@@ -22,17 +22,18 @@ export default function useLearningDatabase(user,topic,step){
     return()=>controller.abort();
   },[user?.email,reload]);
   useEffect(()=>{request.current?.abort();request.current=null;setResult(null);setGrading(false);return()=>request.current?.abort();},[topic,step,user?.email]);
+  useEffect(()=>{attempt.current=null;},[topic,user?.email]);
   async function grade(question,selected){
     if(request.current||result)return;
     if(!Number.isInteger(user?.id)||user.id<1){setError('Antworten können für dieses Konto derzeit nicht gespeichert werden. Bitte kontaktiere das Projektteam.');return;}
     const controller=new AbortController();request.current=controller;setGrading(true);setError('');
     try{
-      const saved=await api.learning('/api/quiz/submit',{user_id:user.id,category_id:question.categoryId,answers:[{question_id:question.id,selected_answer_ids:selected.map(i=>question.answerIds[i])}]},controller.signal);
+      const previous=attempt.current;
+      const reuse=previous&&!previous.completed&&previous.categoryId===question.categoryId&&!previous.answered.has(question.id);
+      const saved=await api.learning('/api/quiz/submit',{user_id:user.id,category_id:question.categoryId,attempt_id:reuse?previous.id:null,answers:[{question_id:question.id,selected_answer_ids:selected.map(i=>question.answerIds[i])}]},controller.signal);
       if(controller.signal.aborted)return;
-      if(!Number.isInteger(saved.attempt_id)||![0,1].includes(saved.score))throw new Error('Die Bewertung konnte nicht bestätigt werden.');
-      const correctIds=Array.isArray(saved.correct_answer_ids)?saved.correct_answer_ids:[];
-      const aiCorrectAnswers=correctIds.length?question.answerIds.flatMap((id,i)=>correctIds.includes(id)?[question.a[i]]:[]):saved.score===1?selected.map(i=>question.a[i]):[];
-      const answer={attempt_id:saved.attempt_id,questionId:question.id,ok:saved.score===1,aiCorrectAnswers};
+      const answer=normalizeSubmission(saved,question,selected);
+      attempt.current={id:answer.attempt_id,categoryId:question.categoryId,completed:answer.completed,answered:new Set([...(reuse?previous.answered:[]),question.id])};
       setResult(answer);await refreshProgress(controller.signal);return controller.signal.aborted?null:answer;
     }catch(error){if(!controller.signal.aborted)setError('Die Antwort konnte nicht bestätigt werden. '+error.message);}
     finally{if(request.current===controller){request.current=null;setGrading(false);}}

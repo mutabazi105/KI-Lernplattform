@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {api} from '../services/api';
-import {learningAreas,dashboardTopics} from '../data/learningAreas';
+import {learningAreas} from '../data/learningAreas';
 import LessonContent from '../components/LessonContent';
 
 export default function Profile({grading,user,courses,course,pool,step,question,done,selected,graded,onTopic,onStep,onSelect,onGrade,onNext,onDashboard}){
@@ -19,12 +19,12 @@ export default function Profile({grading,user,courses,course,pool,step,question,
       .catch(error=>{if(!controller.signal.aborted)setAi({loading:false,text:'',error:error.message});});
     return()=>controller.abort();
   },[question?.id,graded,retry]);
-  const lesson=course.lessons[question?.lesson??0]||course.lessons[0];
+  const lesson=course.lessons?.[question?.lesson??0]||course.lessons?.[0];
   return <>
     <section className="workspace-title"><span className="eyebrow">DEIN PROFIL · DEIN LERNWEG</span><h1>Hallo {user.name}, was möchtest du lernen?</h1><p>Wähle ein Thema, lies die Erklärung und teste dein Wissen.</p></section>
-    <nav className="grouped-topics" aria-label="Lernthemen nach Bereich">{learningAreas.map(area=><section key={area.id}><h2>{area.name}</h2><div className="course-tabs">{area.topics.map(id=>dashboardTopics.find(c=>c.id===id)).filter(Boolean).map(item=><button key={item.id} disabled={!item.available} title={item.available?undefined:'In Vorbereitung'} onClick={()=>onTopic(item.id)} aria-current={course.id===item.id?'page':undefined}>{item.name}</button>)}{!area.topics.length&&<small>Weitere Inhalte folgen.</small>}</div></section>)}</nav>
+    <nav className="grouped-topics" aria-label="Lernthemen nach Bereich">{learningAreas.map(area=><section key={area.id}><h2>{area.name}</h2><div className="course-tabs">{area.topics.map(id=>courses.find(c=>c.id===id)).filter(Boolean).map(item=><button key={item.id} onClick={()=>onTopic(item.id)} aria-current={course.id===item.id?'page':undefined}>{item.name}</button>)}{!area.topics.length&&<small>Weitere Inhalte folgen.</small>}</div></section>)}{courses.filter(c=>!learningAreas.some(a=>a.topics.includes(c.id))).map(c=><section key={c.id}><h2>{c.name}</h2><div className="course-tabs"><button onClick={()=>onTopic(c.id)}>{c.name}</button></div></section>)}</nav>
     <div className="learning-layout"><aside className="lesson-sidebar"><h2>{course.name}</h2><ol>{pool.map((q,index)=><li key={q.id}><button aria-current={step===index?'step':undefined} onClick={()=>onStep(index)}><span>{done.includes(q.index)?'✓':String(index+1).padStart(2,'0')}</span>Schritt {index+1}<small>{done.includes(q.index)?'Bestanden':'Stufe '+q.level}</small></button></li>)}</ol><button className="textbutton" onClick={onDashboard}>Fortschritt im Dashboard</button></aside>
-      <div className="learning-article"><span className="eyebrow">{course.name} · {question?'SCHRITT '+(step+1)+' VON '+pool.length:'LERNINHALT'}</span><h2>{lesson.title}</h2><LessonContent lesson={lesson}/>
+      <div className="learning-article"><span className="eyebrow">{course.name} · {question?'SCHRITT '+(step+1)+' VON '+pool.length:'LERNINHALT'}</span><h2>{lesson?.title||course.name+' · Quiz'}</h2>{lesson&&<LessonContent lesson={lesson}/>}
         {question?<section className="exercise" aria-labelledby="exercise-title"><span className="eyebrow">STUFE {question.level}</span><h3 id="exercise-title">{question.q}</h3><p>Mehrere Antworten können richtig sein.</p><div className="options">{question.a.map((answer,index)=><label className="option" key={question.answerIds[index]}><input type="checkbox" checked={selected.includes(index)} disabled={graded||grading} onChange={()=>onSelect(index)}/>{answer}</label>)}</div>
           {graded?<><div className={'result '+(question.ok?'good':'bad')} role="status"><strong>{question.ok?'Richtig beantwortet':'Noch nicht richtig beantwortet'}</strong><small> · Bewertung gespeichert</small></div>
             <section className="ai-feedback" aria-label="KI-Erklärung"><h4>Erklärung der KI</h4>{ai.loading&&<p role="status">Die KI erklärt deine Antwort …</p>}{ai.error&&<p className="form-error" role="alert">{ai.error}</p>}{ai.text&&<p className="ai-answer" role="status">{ai.text}</p>}{!ai.loading&&<button className="textbutton" onClick={()=>setRetry(n=>n+1)}>KI-Erklärung erneut anfordern</button>}</section>

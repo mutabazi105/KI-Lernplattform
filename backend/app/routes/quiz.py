@@ -15,50 +15,66 @@ from app.schemas.quiz_schema import QuizSubmission
 
 router = APIRouter()
 
+
 @router.post("/submit")
 def submit_quiz(
     quiz: QuizSubmission,
     db: Session = Depends(get_db)
 ):
-    # Check if user exists
     user = db.query(User).filter(
         User.user_id == quiz.user_id
     ).first()
 
     if not user:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
+        raise HTTPException(status_code=404, detail="User not found")
 
-    # Check if category exists
     category = db.query(Category).filter(
         Category.category_id == quiz.category_id
     ).first()
 
     if not category:
-        raise HTTPException(
-            status_code=404,
-            detail="Category not found"
-        )
+        raise HTTPException(status_code=404, detail="Category not found")
 
-        # Create a new quiz attempt
-    attempt = QuizAttempt(
-        user_id=quiz.user_id,
-        category_id=quiz.category_id,
-        started_at=datetime.now(),
-        total_questions=len(quiz.answers)
-    )
+    try:
+        # First question: create a new quiz attempt
+        if quiz.attempt_id is None:
+            attempt = QuizAttempt(
+                user_id=quiz.user_id,
+                category_id=quiz.category_id,
+                started_at=datetime.now(),
+                total_questions=5,
+                score=0
+            )
+            db.add(attempt)
+            db.flush()
 
-    db.add(attempt)
-    db.flush()
+        else:
+            # Following questions: use the existing attempt
+            attempt = db.query(QuizAttempt).filter(
+                QuizAttempt.attempt_id == quiz.attempt_id,
+                QuizAttempt.user_id == quiz.user_id,
+                QuizAttempt.category_id == quiz.category_id
+            ).with_for_update().first()
 
+            if not attempt:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Quiz attempt not found"
+                )
 
-        # Process each question and its selected answers
+            if attempt.completed_at is not None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Quiz attempt is already completed"
+                )
 
-    score = 0
+        if len(quiz.answers) != 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Submit exactly one question at a time"
+            )
 
-    for answer_data in quiz.answers:
+        answer_data = quiz.answers[0]
 
         question = db.query(Question).filter(
             Question.question_id == answer_data.question_id,
@@ -68,42 +84,51 @@ def submit_quiz(
         if not question:
             raise HTTPException(
                 status_code=404,
-                detail=f"Question {answer_data.question_id} not found in this category"
+                detail="Question not found in this category"
+            )
+
+        # Prevent submitting the same question twice
+        existing_result = db.query(Result).filter(
+            Result.attempt_id == attempt.attempt_id,
+            Result.question_id == question.question_id
+        ).first()
+
+        if existing_result:
+            raise HTTPException(
+                status_code=400,
+                detail="This question was already answered"
+            )
+
+        selected_ids = set(answer_data.selected_answer_ids)
+
+        if len(selected_ids) != len(answer_data.selected_answer_ids):
+            raise HTTPException(
+                status_code=400,
+                detail="Duplicate answer IDs are not allowed"
             )
 
         selected_answers = db.query(AnswerOption).filter(
-            AnswerOption.answer_id.in_(
-                answer_data.selected_answer_ids
-            ),
+            AnswerOption.answer_id.in_(selected_ids),
             AnswerOption.question_id == question.question_id
-        ).all()
+        ).all() if selected_ids else []
 
-        if len(selected_answers) != len(answer_data.selected_answer_ids):
+        if len(selected_answers) != len(selected_ids):
             raise HTTPException(
                 status_code=400,
                 detail="One or more selected answers are invalid"
             )
 
-                # Get the correct answers from the database
-        correct_answer_ids = {
-            answer.answer_id
-            for answer in db.query(AnswerOption).filter(
-                AnswerOption.question_id == question.question_id,
-                AnswerOption.is_correct == True
-            ).all()
+        correct_answers = db.query(AnswerOption).filter(
+            AnswerOption.question_id == question.question_id,
+            AnswerOption.is_correct == True
+        ).all()
+
+        correct_ids = {
+            answer.answer_id for answer in correct_answers
         }
 
-        # Compare selected answers with correct answers
-        selected_answer_ids = {
-            answer.answer_id for answer in selected_answers
-        }
+        is_correct = selected_ids == correct_ids
 
-        is_correct = selected_answer_ids == correct_answer_ids
-
-        if is_correct:
-            score += 1
-
-        # Save the result
         result = Result(
             attempt_id=attempt.attempt_id,
             question_id=question.question_id,
@@ -113,7 +138,6 @@ def submit_quiz(
         db.add(result)
         db.flush()
 
-        # Save all selected answers
         for selected_answer in selected_answers:
             db.add(
                 ResultAnswer(
@@ -122,26 +146,50 @@ def submit_quiz(
                 )
             )
 
-        # Complete the quiz attempt
-    attempt.completed_at = datetime.now()
-    attempt.score = score
+        if is_correct:
+            attempt.score += 1
 
-    try:
+        # Count answered questions
+        answered_count = db.query(Result).filter(
+            Result.attempt_id == attempt.attempt_id
+        ).count()
+
+        # Complete after the fifth question
+        if answered_count == attempt.total_questions:
+            attempt.completed_at = datetime.now()
+
         db.commit()
         db.refresh(attempt)
+
+        return {
+            "message": "Answer checked successfully",
+            "attempt_id": attempt.attempt_id,
+            "question_id": question.question_id,
+            "is_correct": is_correct,
+            "correct_answers": [
+                {
+                    "answer_id": answer.answer_id,
+                    "answer_text": answer.answer_text
+                }
+                for answer in correct_answers
+            ],
+            "score": attempt.score,
+            "answered_questions": answered_count,
+            "total_questions": attempt.total_questions,
+            "completed": attempt.completed_at is not None
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
     except Exception:
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail="Could not save quiz results"
+            detail="Could not save quiz result"
         )
 
-    return {
-        "message": "Quiz submitted successfully",
-        "attempt_id": attempt.attempt_id,
-        "score": score,
-        "total_questions": attempt.total_questions
-    }
 
 
 @router.get("/history/{user_id}")

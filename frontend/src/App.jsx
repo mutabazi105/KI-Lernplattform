@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useState, useCallback, useRef } from 'react
 import './style.css';
 import './portal.css';
 
-import { courses } from './data/courses';
+import {buildCourseCatalog} from './services/learningData';
 import useLearningDatabase from './services/useLearningDatabase';
 
 import { api } from './services/api';
@@ -19,7 +19,7 @@ import Dashboard from './pages/Dashboard';
 import InformationPage from './pages/InformationPage';
 
 import LearningArea from './pages/LearningArea';
-import {learningAreas,dashboardTopics} from './data/learningAreas';
+import {learningAreas} from './data/learningAreas';
 import './topics.css';
 import ThemeToggle,{useTheme} from './components/ThemeToggle';
 import './appearance.css';
@@ -32,14 +32,15 @@ export default function App() {
   const encouragement=useEncouragement();
   const theme=useTheme();
   const [user,setUser]=useState(null);
-  const [view,setView]=useState(()=>pageForPath(window.location.pathname)),[page,setPage]=useState(null),[topic,setTopic]=useState(courses[0].id),[step,setStep]=useState(0),[selected,setSelected]=useState([]);
+  const [view,setView]=useState(()=>pageForPath(window.location.pathname)),[page,setPage]=useState(null),[topic,setTopic]=useState('html'),[step,setStep]=useState(0),[selected,setSelected]=useState([]);
   const [entered,setEntered]=useState(()=>window.location.pathname!=='/'),[evolution,setEvolution]=useState(false),[ready,setReady]=useState(false),[paused,setPaused]=useState(false),[celebration,setCelebration]=useState(0),[error,setError]=useState('');
   const [busy,setBusy]=useState(false),authRequest=useRef(null);
   useEffect(()=>()=>authRequest.current?.abort(),[]);
 
   const cancelAuth=()=>{authRequest.current?.abort();authRequest.current=null;setBusy(false);};
   const database=useLearningDatabase(user,topic,step),{questions,progress}=database,graded=Boolean(database.result);
-  const course=courses.find(course=>course.id===topic)||courses[0],pool=questions.map((q,index)=>({...q,index})).filter(q=>q.topic===course.name),rawQuestion=pool[step]||pool[0],question=rawQuestion?{...rawQuestion,...(database.result?.questionId===rawQuestion.id?{aiCorrectAnswers:database.result.aiCorrectAnswers,ok:database.result.ok}:{})}:null;
+  const courses=buildCourseCatalog(questions);
+  const course=courses.find(course=>course.id===topic)||courses[0],pool=questions.map((q,index)=>({...q,index})).filter(q=>q.topicId===course.id),rawQuestion=pool[step]||pool[0],question=rawQuestion?{...rawQuestion,...(database.result?.questionId===rawQuestion.id?{aiCorrectAnswers:database.result.aiCorrectAnswers,ok:database.result.ok}:{})}:null;
   const navigate=useCallback((next,anchor)=>{
     const path=(pagePaths[next]||"/")+(anchor?"#thema-"+anchor:"");if(window.location.pathname!==path)window.history.pushState({}, "", path);
     setPage(null);setView(next);setEntered(true);setEvolution(false);
@@ -87,7 +88,7 @@ export default function App() {
       <Suspense fallback={null}><LearningWorld theme={theme.mode} onThemeChange={theme.toggle} open={open} onWelcome={welcome} user={user} courses={courses} onLogout={logout} level={Math.min(9,Math.floor(percent/10))} progress={percent} paused={paused} active={entered&&!evolution&&view==='home'} onReady={onReady} celebration={celebration} onPause={()=>setPaused(value=>!value)}/></Suspense>
     </section><Reviews user={user}/>{footer}</div>
     {user&&["profile","dashboard"].includes(view)&&<div className="workspace">{header}<div className="learning-toolbar" aria-label="Lernstatus">{database.error&&<p className="form-error" role="alert">{database.error}</p>}{database.progressError&&<p role="status">{database.progressError}</p>}<button className="textbutton" onClick={database.reload} disabled={database.loading}>Aktualisieren</button></div>
-      {database.loading?<p role="status">Fragen werden geladen …</p>:view==='dashboard'&&database.progressError?<article className="information-page"><h1>Lernverlauf noch nicht verfügbar</h1><p>{database.progressError}</p></article>:view==='profile'?<Profile grading={database.grading} user={user} courses={courses} course={course} pool={pool} step={step} question={question} done={progress.done} selected={selected} graded={graded} onTopic={chooseTopic} onStep={chooseStep} onSelect={index=>setSelected(previous=>previous.includes(index)?previous.filter(value=>value!==index):[...previous,index])} onGrade={grade} onNext={()=>chooseStep(step+1)} onDashboard={()=>open('dashboard')}/>:<Dashboard name={user.name} courses={dashboardTopics} questions={questions} done={progress.done} history={progress.history} onLearn={id=>{chooseTopic(id);navigate('profile');}}/>}
+      {database.loading?<p role="status">Fragen werden geladen …</p>:view==='profile'?<Profile grading={database.grading} user={user} courses={courses} course={course} pool={pool} step={step} question={question} done={progress.done} selected={selected} graded={graded} onTopic={chooseTopic} onStep={chooseStep} onSelect={index=>setSelected(previous=>previous.includes(index)?previous.filter(value=>value!==index):[...previous,index])} onGrade={grade} onNext={()=>chooseStep(step+1)} onDashboard={()=>open('dashboard')}/>:<Dashboard name={user.name} courses={courses} questions={questions} done={progress.done} history={progress.history} onLearn={id=>{chooseTopic(id);navigate('profile');}}/>}
       {footer}
     </div>}
     {publicPages.includes(view)&&<div className="workspace public-page">{header}{area?<LearningArea area={area} courses={courses} user={user} onLearn={id=>{chooseTopic(id);user?navigate("profile"):open("login");}}/>:<InformationPage page={view} user={user} open={open}/>} {footer}</div>}

@@ -98,6 +98,3 @@
   .portal .world-purpose .world-tagline{gap:9px}
   .world-tagline::before,.world-tagline::after{flex-basis:38px}
 }
-
-.area-index span{padding:10px 16px;border:1px solid #9ad8e9;border-radius:12px;background:#173f59;color:white;opacity:.5}
-.course-tabs button:disabled{opacity:.5;cursor:default}

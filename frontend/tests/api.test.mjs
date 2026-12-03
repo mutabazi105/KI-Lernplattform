@@ -80,3 +80,8 @@ test('Fehlende API-Beschreibung erklärt den notwendigen Backend-Start',async()=
   const client=createApiClient({fetcher:async()=>Response.json({detail:'Not Found'},{status:404})});
   await assert.rejects(client.register({name:'Alex',email:'alex@example.com',password:'Test12345'}),/8000\/docs/);
 });
+
+ test('Login übernimmt den echten Namen und die Benutzer-ID des Team-Backends',async()=>{
+  const client=createApiClient({authPrefix:'/api/auth',fetcher:async()=>Response.json({message:'Login erfolgreich.',user_id:42,username:'Hadis',email:'hadis@example.com'})});
+  assert.deepEqual(await client.login({email:'hadis@example.com',password:'Test12345'}),{id:42,name:'Hadis',email:'hadis@example.com'});
+ });

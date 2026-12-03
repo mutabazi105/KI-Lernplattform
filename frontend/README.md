@@ -29,7 +29,7 @@ Willkommensanimation, interaktiver Roboter, sechs Lernbereiche mit Suche, vollst
 
 Die Sprachhilfe des Roboters und die gesprochene Ermutigung bleiben erhalten.
 
-Fragen und Lernverlauf kommen ausschließlich von der API. Eine leere Datenbank oder ein API-Fehler erzeugt keine lokalen Ersatzfragen. Speichern und Lernverlauf benötigen die echte Benutzer-ID aus der Anmeldung. KI-Feedback benötigt eine geprüfte Lösung vom Backend.
+Alle Unterthemen sind auswählbar. Ausführliche lokale Lerntexte gibt es für HTML und PHP; Fragen aller vom Team bereitgestellten Kategorien und der vollständige Lernverlauf kommen ausschließlich von der API. Eine leere Datenbank oder ein API-Fehler erzeugt keine lokalen Ersatzfragen. Speichern und Lernverlauf benötigen die echte Benutzer-ID aus der Anmeldung. KI-Feedback benötigt eine geprüfte Lösung vom Backend.
 
 Es gibt hier keinen Python-Dienst, kein SQL-Schema und keine zweite Datenbank-Anwendung. Preis-, Abo- und Kündigungsfunktionen wurden auf Wunsch entfernt.
 
