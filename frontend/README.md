@@ -15,7 +15,8 @@ Das Team-Backend muss für Anmeldung, Fragen, Ergebnisse und KI separat laufen. 
 | Bereich | Aufgabe |
 |---|---|
 | src/App.jsx | Seitenwechsel, Konto und Verbindung der Ansichten |
-| src/pages | Themen, Profil, Dashboard, Informationen und Anmeldeformulare |
+| src/pages | Themen, Profil, Dashboard und Informationen |
+| src/components/AuthForm.jsx | Gemeinsames Formular für Anmeldung und Registrierung |
 | src/components | Roboter, Navigation, Lerntexte, Bewertungen und Ermutigung |
 | src/data | Öffentliche Unterrichtsinhalte und Themenstruktur |
 | src/services/api.js | Anfragen an das unveränderte Team-Backend |

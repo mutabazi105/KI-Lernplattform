@@ -71,7 +71,7 @@ function FootHalo({ paused }) {
   const time = useRef(0);
   useFrame((_, delta) => {
     if (!paused) time.current += delta;
-    if (ring.current) ring.current.opacity = .68 + Math.sin(time.current * .8) * .05;
+    if (ring.current) ring.current.opacity = .68 + Math.sin(time.current * 4) * .30;
   });
   return <group position={[0,-.012,-.18]} scale={[2.36,.24,1]} renderOrder={-1}>
     <mesh renderOrder={-3}><circleGeometry args={[.255,64]}/><meshBasicMaterial color="#173746" transparent opacity={.16} depthWrite={false} depthTest={true}/></mesh>
@@ -202,7 +202,7 @@ export default function LearningWorld({ open, progress, level, paused, onPause, 
     style={{visibility:active ? 'visible' : 'hidden','--luxury':progress/100,backgroundImage:`url(${import.meta.env.BASE_URL}backgrounds/BG.png)`}}>
     <header className="world-header">
       <Brand onClick={onWelcome}/><TopicSearch courses={courses} onOpen={open}/>
-      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span>{user ? <><button onClick={() => open('profile')}>Profil</button><button onClick={() => open('dashboard')}>Dashboard</button><button onClick={onLogout}>Abmelden</button></> : null}</nav>
+      <nav className="header-actions" aria-label="Konto und Informationen"><ThemeToggle mode={theme} onToggle={onThemeChange}/><span className="user-badge">{user ? user.name : 'Gast'}</span>{user&&<button onClick={onLogout}>Abmelden</button>}</nav>
     </header>
     <div className="world-purpose"><h1>Programmieren lernen. Mit KI weiterdenken.</h1><p className="world-tagline">Dein Wissen. Deine Zukunft.</p></div>
     <div className="world-side-note note-left"><p>Wähle ein Thema und lies die Lerntexte kostenlos – ganz in deinem eigenen Tempo.</p></div>

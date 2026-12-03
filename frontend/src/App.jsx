@@ -12,8 +12,7 @@ import Encouragement,{useEncouragement} from './components/Encouragement';
 import EvolutionIntro from './components/EvolutionIntro';
 import Dialog from './components/Dialog';
 import Reviews from './components/Reviews';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import AuthForm from './components/AuthForm';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
 import InformationPage from './pages/InformationPage';
@@ -27,7 +26,7 @@ import {pagePaths,pageForPath,publicPages} from './data/pageRoutes';
 
 
 const LearningWorld = React.lazy(()=>import('./components/LearningWorld'));
-const titles={login:'Anmelden',register:'Registrieren',about:'Über Lernwerk',privacy:'Datenschutz',imprint:'Impressum',topic:'Thema entdecken'};
+const titles={login:'Anmelden',register:'Registrieren'};
 export default function App() {
   const encouragement=useEncouragement();
   const theme=useTheme();
@@ -37,15 +36,26 @@ export default function App() {
   const [busy,setBusy]=useState(false),authRequest=useRef(null);
   useEffect(()=>()=>authRequest.current?.abort(),[]);
 
-  const cancelAuth=()=>{authRequest.current?.abort();authRequest.current=null;setBusy(false);};
+  const cancelAuth=useCallback(()=>{
+    authRequest.current?.abort();
+    authRequest.current=null;
+    setBusy(false);
+  },[]);
   const database=useLearningDatabase(user,topic,step),{questions,progress}=database,graded=Boolean(database.result);
   const courses=buildCourseCatalog(questions);
-  const course=courses.find(course=>course.id===topic)||courses[0],pool=questions.map((q,index)=>({...q,index})).filter(q=>q.topicId===course.id),rawQuestion=pool[step]||pool[0],question=rawQuestion?{...rawQuestion,...(database.result?.questionId===rawQuestion.id?{aiCorrectAnswers:database.result.aiCorrectAnswers,ok:database.result.ok}:{})}:null;
+  const course=courses.find(course=>course.id===topic)||courses[0];
+  const pool=questions.map((question,index)=>({...question,index})).filter(question=>question.topicId===course.id);
+  const rawQuestion=pool[step]||pool[0];
+  const question=rawQuestion ? {...rawQuestion} : null;
+  if(question && database.result?.questionId===question.id){
+    question.aiCorrectAnswers=database.result.aiCorrectAnswers;
+    question.ok=database.result.ok;
+  }
   const navigate=useCallback((next,anchor)=>{
     const path=(pagePaths[next]||"/")+(anchor?"#thema-"+anchor:"");if(window.location.pathname!==path)window.history.pushState({}, "", path);
     setPage(null);setView(next);setEntered(true);setEvolution(false);
   },[]);
-  useEffect(()=>{const back=()=>{authRequest.current?.abort();authRequest.current=null;setBusy(false);setPage(null);setView(pageForPath(window.location.pathname));setEntered(true);setEvolution(false);};window.addEventListener("popstate",back);return()=>window.removeEventListener("popstate",back);},[]);
+  useEffect(()=>{const back=()=>{cancelAuth();setPage(null);setView(pageForPath(window.location.pathname));setEntered(true);setEvolution(false);};window.addEventListener("popstate",back);return()=>window.removeEventListener("popstate",back);},[cancelAuth]);
   useEffect(()=>{encouragement.stop();},[view,topic,step,user?.email]);
   const area=learningAreas.find(item=>view==='area:'+item.id);
   const onReady=useCallback(()=>setReady(true),[]);
@@ -94,10 +104,9 @@ export default function App() {
     {publicPages.includes(view)&&<div className="workspace public-page">{header}{area?<LearningArea area={area} courses={courses} user={user} onLearn={id=>{chooseTopic(id);user?navigate("profile"):open("login");}}/>:<InformationPage page={view} user={user} open={open}/>} {footer}</div>}
     {!user&&["profile","dashboard"].includes(view)&&<div className="workspace">{header}<article className="information-page"><h1>Dein persönlicher Lernbereich</h1><p>Bitte melde dich an, um deinen Zugang und Lernfortschritt zu öffnen.</p><button className="primary" onClick={()=>open("login")}>Anmelden</button></article>{footer}</div>}
     {evolution?<EvolutionIntro ready={ready} onComplete={()=>setEvolution(false)}/>:!entered&&<button className="intro" onClick={()=>{setEntered(true);setEvolution(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);}} aria-label="Lernwerk öffnen"><div className="space"><div className="orbit one"/><div className="orbit two"/><div className="flight"><Robot intro/></div></div><div className="welcome"><span>LERNWERK · PROGRAMMIEREN LERNEN MIT KI</span><h1>Dein Einstieg.<br/>Dein nächstes Level.</h1><p>Sechs Lernbereiche entdecken und Schritt für Schritt lernen.</p><b>Lernwelt öffnen</b></div></button>}
-    {page&&<Dialog title={titles[page]} onClose={close}><span className="eyebrow">LERNWERK</span><h2>{page==='topic'?course.name:titles[page]}</h2>
+    {page&&<Dialog title={titles[page]} onClose={close}><span className="eyebrow">LERNWERK</span><h2>{titles[page]}</h2>
       {error&&<p className="form-error" role="alert">{error}</p>}
-      {page==='login'&&<Login busy={busy} onLogin={data=>authenticate(data)} onRegister={()=>open('register')}/>}
-      {page==='register'&&<Register busy={busy} onRegister={data=>authenticate(data,true)} onLogin={()=>open('login')}/>}
+      {['login','register'].includes(page)&&<AuthForm register={page==='register'} busy={busy} onSubmit={data=>authenticate(data,page==='register')} onSwitch={()=>open(page==='register'?'login':'register')}/>}
     </Dialog>}
     {!entered&&!evolution&&<div className="welcome-tools"><ThemeToggle mode={theme.mode} onToggle={theme.toggle}/></div>}
     <Encouragement event={encouragement.event} onClose={encouragement.stop}/>
