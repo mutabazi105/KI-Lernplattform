@@ -1,23 +1,107 @@
-.encouragement-confetti{position:fixed;inset:0;width:100vw;height:100dvh;z-index:30;pointer-events:none}
-.encouragement-celebration{position:fixed;z-index:31;right:24px;bottom:24px;width:min(390px,calc(100vw - 32px));display:grid;justify-items:center;pointer-events:none}
-.encouragement-robot{display:block;width:260px;max-width:80%;height:auto;margin-bottom:-4px;pointer-events:none;user-select:none;filter:drop-shadow(0 8px 12px #17385525)}
-.encouragement-toast{position:relative;width:100%;padding:22px 46px 22px 22px;border:1px solid #85d8e8;border-radius:18px;color:#173855;background:#f3fbfff5;box-shadow:0 12px 38px #17385530;pointer-events:auto;animation:encouragement-appear .25s ease-out}
-.encouragement-toast p{font-size:19px;font-weight:650;line-height:1.5;margin:8px 0 0}
-.encouragement-toast small{display:block;line-height:1.5;margin-top:10px}
-.encouragement-toast>button{position:absolute;right:9px;top:9px;width:30px;height:30px;border:0;border-radius:50%;background:#173f59;color:white;font-size:22px;cursor:pointer}
-.portal .encouragement-toggle{font-size:12px;padding:8px 10px}
-.encouragement-toggle[aria-pressed=false]{opacity:.75}
-@keyframes encouragement-appear{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:none}
+.encouragement-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 30;
+  pointer-events: none;
 }
-@media (max-width:650px){
-  .encouragement-celebration{bottom:16px;right:16px}
-  .encouragement-robot{width:175px;max-height:23svh;object-fit:contain}
-  .encouragement-toast{padding:16px 42px 16px 16px}
-  .encouragement-toast p{font-size:16px}
+.encouragement-celebration {
+  position: fixed;
+  z-index: 31;
+  right: 24px;
+  bottom: 24px;
+  width: min(390px, calc(100vw - 32px));
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
 }
-@media (prefers-reduced-motion:reduce){
-  .encouragement-confetti,.encouragement-robot{display:none}
-  .encouragement-toast{animation:none}
+.encouragement-robot {
+  display: block;
+  width: 260px;
+  max-width: 80%;
+  height: auto;
+  margin-bottom: -4px;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 8px 12px #17385525);
+}
+.encouragement-toast {
+  position: relative;
+  width: 100%;
+  padding: 22px 46px 22px 22px;
+  border: 1px solid #85d8e8;
+  border-radius: 18px;
+  color: #173855;
+  background: #f3fbfff5;
+  box-shadow: 0 12px 38px #17385530;
+  pointer-events: auto;
+  animation: encouragement-appear 0.25s ease-out;
+}
+.encouragement-toast p {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+.encouragement-toast small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.encouragement-toast > button {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #173f59;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+.portal .encouragement-toggle {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.encouragement-toggle[aria-pressed="false"] {
+  opacity: 0.75;
+}
+@keyframes encouragement-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 650px) {
+  .encouragement-celebration {
+    bottom: 16px;
+    right: 16px;
+  }
+  .encouragement-robot {
+    width: 175px;
+    max-height: 23svh;
+    object-fit: contain;
+  }
+  .encouragement-toast {
+    padding: 16px 42px 16px 16px;
+  }
+  .encouragement-toast p {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .encouragement-confetti,
+  .encouragement-robot {
+    display: none;
+  }
+  .encouragement-toast {
+    animation: none;
+  }
 }

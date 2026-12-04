@@ -12,17 +12,17 @@ Das Team-Backend muss für Anmeldung, Fragen, Ergebnisse und KI separat laufen. 
 
 ## So lässt sich der Aufbau erklären
 
-| Bereich | Aufgabe |
-|---|---|
-| src/App.jsx | Seitenwechsel, Konto und Verbindung der Ansichten |
-| src/pages | Themen, Profil, Dashboard und Informationen |
-| src/components/AuthForm.jsx | Gemeinsames Formular für Anmeldung und Registrierung |
-| src/components | Roboter, Navigation, Lerntexte, Bewertungen und Ermutigung |
-| src/data | Öffentliche Unterrichtsinhalte und Themenstruktur |
-| src/services/api.js | Anfragen an das unveränderte Team-Backend |
+| Bereich                             | Aufgabe                                                      |
+| ----------------------------------- | ------------------------------------------------------------ |
+| src/App.jsx                         | Seitenwechsel, Konto und Verbindung der Ansichten            |
+| src/pages                           | Themen, Profil, Dashboard und Informationen                  |
+| src/components/AuthForm.jsx         | Gemeinsames Formular für Anmeldung und Registrierung         |
+| src/components                      | Roboter, Navigation, Lerntexte, Bewertungen und Ermutigung   |
+| src/data                            | Öffentliche Unterrichtsinhalte und Themenstruktur            |
+| src/services/api.js                 | Anfragen an das unveränderte Team-Backend                    |
 | src/services/useLearningDatabase.js | Fragen laden, Antworten senden und Lernverlauf aktualisieren |
-| src/services/learningData.js | API-Daten mit Datenbank-IDs für die Oberfläche aufbereiten |
-| public | Robotermodell, Intro und andere lokale Medien |
+| src/services/learningData.js        | API-Daten mit Datenbank-IDs für die Oberfläche aufbereiten   |
+| public                              | Robotermodell, Intro und andere lokale Medien                |
 
 ## Erhaltene Funktionen
 
