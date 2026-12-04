@@ -188,6 +188,7 @@ export function createApiClient({
           question_text: context + question,
           correct_answer: correctAnswers.join("\n"),
           user_answer: userAnswers.join("\n"),
+          ...(typeof isCorrect === "boolean" ? { is_correct: isCorrect } : {}),
         },
         signal,
         timeout: 75000,

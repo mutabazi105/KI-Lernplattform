@@ -23,6 +23,8 @@ test("Richtige und falsche Antworten erhalten den tatsächlichen Bewertungskonte
     });
   assert(calls[0].question_text.includes("richtig."));
   assert(calls[1].question_text.includes("falsch."));
+  assert.equal(calls[0].is_correct, true);
+  assert.equal(calls[1].is_correct, false);
   assert.equal(calls[1].correct_answer, "A");
 });
 test("Fehlende Lösung und feste Backend-Ersatztexte werden nicht als KI-Antwort ausgegeben", async () => {
