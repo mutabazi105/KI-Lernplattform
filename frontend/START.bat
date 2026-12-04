@@ -16,6 +16,20 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+powershell -NoProfile -Command ^
+  "$client=New-Object Net.Sockets.TcpClient; try {$client.Connect('127.0.0.1',5190)} catch {exit 1} finally {$client.Dispose()};" ^
+  "try {$server=Invoke-RestMethod 'http://127.0.0.1:5190/__lernwerk_frontend' -TimeoutSec 3; if ($server.root -eq (Get-Location).Path.Replace('\','/')) {exit 0}} catch {}; exit 2"
+if errorlevel 2 (
+  echo Port 5190 wird von einem anderen oder noch startenden Server verwendet.
+  echo Bitte dessen Fenster pruefen oder den Start gleich erneut versuchen.
+  pause
+  exit /b 1
+)
+if not errorlevel 1 (
+  echo Lernwerk laeuft bereits. Die vorhandene Seite wird geoeffnet.
+  start "" "http://127.0.0.1:5190/"
+  exit /b 0
+)
 if not exist "node_modules\vite\bin\vite.js" (
   call npm ci
   if errorlevel 1 (
