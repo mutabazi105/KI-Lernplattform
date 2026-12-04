@@ -1,21 +1,116 @@
-.guide-controls,.robot-motion-controls{position:absolute;z-index:7;top:69%;transform:translateY(-50%);pointer-events:auto}
-.guide-controls{left:59%;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:180px;font-size:11px}
-.robot-motion-controls{right:59%}
-.guide-controls button{padding:8px 12px;border:1px solid #9acbdc;border-radius:20px;background:#f2fbfff0;color:#173855;cursor:pointer;font:inherit;box-shadow:0 2px 8px #17385515}
-.guide-controls>small{position:absolute;top:100%;right:0;width:180px;padding:7px;line-height:1.4;background:#f4fbfff0;border-radius:8px}
-.guide-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:650px){
-  .guide-controls,.robot-motion-controls{top:78%}
-  .guide-controls{left:62%;max-width:31%;font-size:10px}
-  .robot-motion-controls{right:62%}
-  .guide-controls button{padding:8px 10px}
-  .guide-controls>small{width:150px}
+.guide-controls,
+.robot-motion-controls {
+  position: absolute;
+  z-index: 7;
+  top: 69%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.guide-controls {
+  left: 59%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 180px;
+  font-size: 11px;
+}
+.robot-motion-controls {
+  right: 59%;
+}
+.guide-controls button {
+  padding: 8px 12px;
+  border: 1px solid #9acbdc;
+  border-radius: 20px;
+  background: #f2fbfff0;
+  color: #173855;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 2px 8px #17385515;
+}
+.guide-controls > small {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 180px;
+  padding: 7px;
+  line-height: 1.4;
+  background: #f4fbfff0;
+  border-radius: 8px;
+}
+.guide-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .guide-controls,
+  .robot-motion-controls {
+    top: 78%;
+  }
+  .guide-controls {
+    left: 62%;
+    max-width: 31%;
+    font-size: 10px;
+  }
+  .robot-motion-controls {
+    right: 62%;
+  }
+  .guide-controls button {
+    padding: 8px 10px;
+  }
+  .guide-controls > small {
+    width: 150px;
+  }
 }
 /* Neben den Fußgelenken platzieren, ohne das Modell zu verdecken. */
-.learning-world .guide-controls,.learning-world .robot-motion-controls{top:var(--robot-ankle-y,88%);transform:translate(-50%,-50%);max-width:none}
-.learning-world .guide-controls{left:calc(50% + var(--robot-ankle-x,35px))}
-.learning-world .robot-motion-controls{left:calc(50% - var(--robot-ankle-x,35px));right:auto}
-.learning-world .guide-toggle,.learning-world .motion-control{display:grid;place-items:center;width:34px;height:34px;padding:7px;border-radius:50%;border:1px solid #568fa7;background:none;color:#173f55;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;cursor:pointer}
-.learning-world .guide-toggle:focus-visible,.learning-world .motion-control:focus-visible{outline:2px solid #20b5d1;outline-offset:3px}
-.learning-world .guide-toggle:hover,.learning-world .motion-control:hover{background:none;color:#087e9d}
-.portal[data-theme=dark] .learning-world .guide-toggle,.portal[data-theme=dark] .learning-world .motion-control{background:none;color:#e4f7ff;border:1px solid #8bc6d8;box-shadow:none;backdrop-filter:none}
+.learning-world .guide-controls,
+.learning-world .robot-motion-controls {
+  top: var(--robot-ankle-y, 88%);
+  transform: translate(-50%, -50%);
+  max-width: none;
+}
+.learning-world .guide-controls {
+  left: calc(50% + var(--robot-ankle-x, 35px));
+}
+.learning-world .robot-motion-controls {
+  left: calc(50% - var(--robot-ankle-x, 35px));
+  right: auto;
+}
+.learning-world .guide-toggle,
+.learning-world .motion-control {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  border: 1px solid #568fa7;
+  background: none;
+  color: #173f55;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  cursor: pointer;
+}
+.learning-world .guide-toggle:focus-visible,
+.learning-world .motion-control:focus-visible {
+  outline: 2px solid #20b5d1;
+  outline-offset: 3px;
+}
+.learning-world .guide-toggle:hover,
+.learning-world .motion-control:hover {
+  background: none;
+  color: #087e9d;
+}
+.portal[data-theme="dark"] .learning-world .guide-toggle,
+.portal[data-theme="dark"] .learning-world .motion-control {
+  background: none;
+  color: #e4f7ff;
+  border: 1px solid #8bc6d8;
+  box-shadow: none;
+  backdrop-filter: none;
+}
