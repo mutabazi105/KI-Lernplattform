@@ -1,7 +1,7 @@
 export const guideMessages=[
- 'Willkommen bei Lernwerk! Wähle ein Thema, das dich interessiert, und beginne mit den Lerntexten. Melde dich anschließend an und öffne dein Profil. Dort kannst du die Übungen Schritt für Schritt bearbeiten und dein Wissen vertiefen.',
- 'Noch nicht entschieden? Über die Suche kannst du auch direkt dein Wunschthema finden, zum Beispiel HTML, PHP oder Machine Learning.',
- 'Du kannst ganz in Ruhe anfangen. Öffne einen Lernbereich neben mir und lies zuerst die Grundlagen. Zum Üben geht es nach der Anmeldung in dein Profil.'
+ 'Willkommen bei Lernwerk! Wähle ein Thema, das dich interessiert, und beginne mit den Lerntexten. Im Profil kannst du Quizfragen üben. Im Dashboard siehst du deinen Lernfortschritt. Für beide Bereiche musst du angemeldet sein.',
+ 'Noch nicht entschieden? Über die Suche kannst du auch direkt dein Wunschthema finden, zum Beispiel HTML oder PHP.',
+ 'Du kannst ganz in Ruhe anfangen. Öffne einen Lernbereich neben mir und lies zuerst die Grundlagen. Im Profil findest du die Übungen und im Dashboard deinen Lernfortschritt. Beide Bereiche sind nach der Anmeldung zugänglich.'
 ];
 const enabledKey='lernwerk-guide-enabled',voiceKey='lernwerk-guide-voice';
 const isGerman=voice=>/^de(?:-|$)/i.test(voice.lang);

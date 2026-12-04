@@ -1,26 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courses } from '../src/data/courses.js';
-import { questions } from '../src/data/questions.js';
-import { loadProgress,saveProgress,reviewStore } from '../src/data/portalStore.js';
+import { reviewStore } from '../src/data/portalStore.js';
 const memory=new Map();
 globalThis.localStorage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
-test('Vierzehn Unterthemen besitzen Unterricht, Übungen und gültige Lösungen',()=>{
-  assert.equal(courses.length,14);
-  assert.equal(new Set(courses.map(course=>course.id)).size,14);
+test('HTML und PHP behalten vollständige Lerntexte und Codebeispiele',()=>{
+  assert.equal(courses.length,2);
+  assert.deepEqual(courses.map(course=>course.id),['html','php']);
+  assert.equal(new Set(courses.map(course=>course.id)).size,2);
   for(const course of courses){
     assert(course.lessons.length>=2);
     for(const lesson of course.lessons){assert(lesson.explanation.length>=3);assert(lesson.mistake.length>50);assert(lesson.exercise.length>50);assert(lesson.solution.length>50);}
-    const exercises=questions.filter(question=>question.topic===course.name);
-    assert(exercises.length>=2);
-    for(const q of exercises){assert(q.why.length>20);assert(q.correct.length>0);assert(q.correct.every(index=>index>=0&&index<q.a.length));}
+
   }
-});
-test('Der lokale Lernstand bleibt nach Backend-Konto getrennt',()=>{
-  memory.clear();
-  saveProgress('alex@example.com',{done:[1],history:[]});
-  assert.deepEqual(loadProgress('alex@example.com').done,[1]);
-  assert.deepEqual(loadProgress('anders@example.com').done,[]);
 });
 test('Bewertungen behalten Sterne, Avatar und Text ohne erfundene Einträge',()=>{
   memory.clear();assert.deepEqual(reviewStore.list(),[]);

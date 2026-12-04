@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel
 from typing import List
 
@@ -10,4 +11,5 @@ class QuestionAnswer(BaseModel):
 class QuizSubmission(BaseModel):
     user_id: int
     category_id: int
+    attempt_id: int | None = None
     answers: List[QuestionAnswer]
