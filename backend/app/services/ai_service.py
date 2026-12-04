@@ -5,34 +5,59 @@ import traceback
 async def generate_ai_feedback(
     question_text: str,
     correct_answer: str,
-    user_answer: str
+    user_answer: str,
+    is_correct: bool
 ) -> str:
 
-    prompt = f"""
-    Du bist ein Tutor für Webentwicklung.
+    if is_correct:
+        prompt = f"""
+        Du bist ein Tutor für Webentwicklung.
 
-    Frage:
-    {question_text}
+        Frage:
+        {question_text}
 
-    Richtige Antwort:
-    {correct_answer}
+        Richtige Antwort:
+        {correct_answer}
 
-    Antwort des Studenten:
-    {user_answer}
+        Der Student hat die Frage richtig beantwortet.
 
-    Aufgabe:
+        Aufgabe:
+        - Erkläre kurz, warum die Antwort korrekt ist.
+        - Erkläre kurz das zugrunde liegende Konzept.
+        - Gib einen kurzen Lerntipp.
 
-    1. Erkläre kurz, warum die Antwort des Studenten falsch ist.
-    2. Erkläre kurz, warum die richtige Antwort korrekt ist.
-    3. Nenne ein Thema zum Wiederholen.
+        WICHTIG:
+        - Antworte einfach und verständlich.
+        - Maximal 3 kurze Sätze.
+        - Antworte auf Deutsch.
+        """
+    else:
+        prompt = f"""
+        Du bist ein Tutor für Webentwicklung.
 
-    WICHTIG:
-    - Die richtige Antwort ist immer korrekt.
-    - Behaupte niemals, dass die richtige Antwort falsch ist.
-    - Antworte einfach und verständlich für Anfänger.
-    - Maximal 4 kurze Sätze.
-    - Antworte auf Deutsch.
-    """
+        Frage:
+        {question_text}
+
+        Richtige Antwort:
+        {correct_answer}
+
+        Antwort des Studenten:
+        {user_answer}
+
+        Der Student hat die Frage falsch beantwortet.
+
+        Aufgabe:
+        - Erkläre kurz, warum die Antwort falsch ist.
+        - Erkläre kurz, warum die richtige Antwort korrekt ist.
+        - Nenne ein Thema zum Wiederholen.
+
+        WICHTIG:
+        - Die richtige Antwort ist immer korrekt.
+        - Behaupte niemals, dass die richtige Antwort falsch ist.
+        - Antworte einfach und verständlich.
+        - Maximal 4 kurze Sätze.
+        - Antworte auf Deutsch.
+        """
 
     try:
         async with httpx.AsyncClient() as client:
@@ -44,7 +69,7 @@ async def generate_ai_feedback(
                     "prompt": prompt,
                     "stream": False,
                     "options": {
-                        "num_predict": 180,
+                        "num_predict": 220,
                         "temperature": 0.2
                     }
                 },
