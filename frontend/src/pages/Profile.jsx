@@ -106,7 +106,7 @@ export default function Profile({
                   onClick={() => onStep(index)}
                 >
                   <span>{done.includes(q.index) ? "✓" : String(index + 1).padStart(2, "0")}</span>
-                  Schritt {index + 1}
+                  Frage {index + 1}
                   <small>{done.includes(q.index) ? "Bestanden" : "Stufe " + q.level}</small>
                 </button>
               </li>
@@ -119,7 +119,7 @@ export default function Profile({
         <div className="learning-article">
           <span className="eyebrow">
             {course.name} ·{" "}
-            {question ? "SCHRITT " + (step + 1) + " VON " + pool.length : "LERNINHALT"}
+            {question ? "FRAGE " + (step + 1) + " VON " + pool.length : "LERNINHALT"}
           </span>
           <h2>{lesson?.title || course.name + " · Quiz"}</h2>
           {lesson && <LessonContent lesson={lesson} />}
@@ -174,7 +174,7 @@ export default function Profile({
                     </button>
                     {step < pool.length - 1 ? (
                       <button className="primary" onClick={onNext}>
-                        Nächster Schritt
+                        Nächste Frage
                       </button>
                     ) : (
                       <button className="primary" onClick={onDashboard}>
