@@ -1,154 +1,162 @@
-# KI-Lernplattform
+# KI-gestützte Lernplattform
 
-## Projektübersicht
-
-Die KI-Lernplattform ist eine webbasierte Lernanwendung, die Studierende beim selbstständigen Lernen unterstützt. Die Plattform bietet Multiple-Choice-Fragen, automatische Auswertung, KI-generiertes Feedback sowie die Speicherung von Lernergebnissen und Lernverläufen.
-
-## Team
-- Blerina Rexha – Datenbank & Quiz-APIs
-- Hadis Karimzade – Frontend
-- Bernard Turikumana – Backend & KI
-
-
-
-## Verwendete Technologien
-
-### Frontend
-- React
-- JavaScript
-- CSS
-
-### Backend
-- Python
-- FastAPI
-
-### Datenbank
-- MySQL
-- SQLAlchemy
-
-### KI
-- Ollama
-- llama3.2:3b
-
-## Projektfunktionen
-
-### Bereits umgesetzt
-
-✅ Benutzerregistrierung
-
-✅ Benutzeranmeldung
-
-✅ Passwort-Hashing mit bcrypt
-
-✅ MySQL-Datenbankanbindung
-
-✅ KI-Feedback mit Ollama
-
-✅ Frontend ↔ Backend Integration
-
-✅ Swagger/OpenAPI Dokumentation
-
-✅ GitHub Workflow mit Branches und Pull Requests
-
-### In Arbeit
-
-- Quiz-Datenbankbefüllung
-- Quiz-Auswertung
-- Lernverlauf
-- Lernfortschritt
+Webanwendung zum Lernen mit Quizfragen und KI-gestütztem Feedback. Die Plattform wurde im Rahmen eines agilen Web-Programmierprojekts an der Hochschule Hannover entwickelt.
 
 ---
 
-# Installation
+## Inhaltsverzeichnis
 
-## 1. XAMPP starten
+1. [Projektbeschreibung](#1-projektbeschreibung)
+2. [Team](#2-team)
+3. [Funktionen](#3-funktionen)
+4. [Systemarchitektur](#4-systemarchitektur)
+5. [Lernablauf](#5-lernablauf)
+6. [Verwendete Technologien](#6-verwendete-technologien)
+7. [Installation und Start](#7-installation-und-start)
+8. [API-Dokumentation](#8-api-dokumentation)
+9. [Projektstatus](#9-projektstatus)
 
-Folgende Dienste müssen aktiv sein:
+---
 
-- Apache
-- MySQL
+## 1. Projektbeschreibung
 
-## 2. Datenbank importieren
+Die KI-gestützte Lernplattform ermöglicht es Benutzern, Quizfragen zu verschiedenen Themenkategorien zu beantworten. Nach der Auswertung erhalten sie Feedback von einer lokal betriebenen KI. Die KI bestätigt richtige Antworten, erklärt falsche Antworten und gibt Lernempfehlungen.
 
-1. phpMyAdmin öffnen
-2. Datenbank erstellen:
+Die KI erstellt keine Quizfragen. Alle Fragen und Antwortmöglichkeiten stammen aus der MySQL-Datenbank.
+
+---
+
+## 2. Team
+
+| Name              | Aufgabenbereich          |
+|-------------------|--------------------------|
+| Hadis Karimzade   | Frontend                 |
+| Blerina Rexha     | Datenbank und Quiz-APIs  |
+| Bernard Turikumana | Backend und KI          |
+
+---
+
+## 3. Funktionen
+
+- Benutzerregistrierung und Benutzeranmeldung
+- Passwort-Hashing mit bcrypt
+- Anbindung an eine MySQL-Datenbank
+- Laden der Kategorien aus MySQL
+- Laden der Fragen und Antwortmöglichkeiten aus MySQL
+- Quiz-Abgabe und automatische Auswertung
+- Quiz-Historie je Benutzer
+- KI-Feedback mit Ollama
+- Integration von Frontend und Backend
+- Automatische API-Dokumentation mit Swagger/OpenAPI
+- Versionsverwaltung und Zusammenarbeit über einen GitHub-Workflow
+
+---
+
+## 4. Systemarchitektur
 
 ```text
-learnsmart
+React Frontend
+      ↓
+FastAPI Backend
+   ↙       ↘
+MySQL     Ollama
 ```
 
-3. SQL-Datei importieren:
+| Komponente      | Aufgabe                                                     |
+|-----------------|-------------------------------------------------------------|
+| React Frontend  | Benutzeroberfläche, sendet Anfragen an die API              |
+| FastAPI Backend | Stellt die REST-Endpunkte bereit und steuert die Logik      |
+| MySQL           | Speicherung von Benutzern, Kategorien, Fragen und Ergebnissen |
+| Ollama          | Lokale Bereitstellung des Sprachmodells für das KI-Feedback |
+
+---
+
+## 5. Lernablauf
 
 ```text
-database/learnsmart.sql
+Benutzer
+   ↓
+Anmeldung
+   ↓
+Kategorie auswählen
+   ↓
+Fragen laden
+   ↓
+Quiz beantworten
+   ↓
+Antworten prüfen
+   ↓
+Ergebnisse speichern
+   ↓
+KI-Feedback generieren
+   ↓
+Quiz-Historie anzeigen
 ```
 
-## 3. Umgebungsvariablen konfigurieren
+---
 
-Datei:
+## 6. Verwendete Technologien
 
-```text
-backend/.env.example
+| Bereich   | Technologien                         |
+|-----------|--------------------------------------|
+| Frontend  | React, JavaScript, CSS               |
+| Backend   | Python, FastAPI, SQLAlchemy, bcrypt  |
+| Datenbank | MySQL                                |
+| KI        | Ollama, Modell `llama3.2:3b`         |
+| Werkzeuge | Git, GitHub, Swagger/OpenAPI         |
+
+---
+
+## 7. Installation und Start
+
+### 7.1 Voraussetzungen
+
+- Python 3
+- Node.js und npm
+- MySQL-Server
+- Ollama
+- Git
+
+### 7.2 Repository klonen
+
+```bash
+git clone https://github.com/mutabazi105/KI-Lernplattform.git
+cd KI-Lernplattform
 ```
 
-kopieren nach:
+### 7.3 Datenbank einrichten
 
-```text
-backend/.env
+1. MySQL-Server starten.
+2. Eine Datenbank für das Projekt anlegen.
+3. Die Tabellen und Beispieldaten des Projekts einspielen.
+4. Die Zugangsdaten in der Konfiguration des Backends eintragen.
+
+Verwendete Tabellen: `user`, `category`, `questions`, `answer_option`, `quiz_attempts`, `results`, `result_answer`.
+
+### 7.4 KI-Modell bereitstellen
+
+```bash
+ollama pull llama3.2:3b
+ollama serve
 ```
 
-Beispiel:
+Falls Ollama bereits als Dienst läuft, ist `ollama serve` nicht nötig.
 
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=learnsmart
-DB_USER=root
-DB_PASSWORD=
-
-OLLAMA_URL=http://localhost:11434
-```
-
-## 4. Backend-Abhängigkeiten installieren
+### 7.5 Backend starten
 
 ```bash
 cd backend
 pip install -r requirements.txt
-```
-
-## 5. Backend starten
-
-```bash
-cd backend
-venv\Scripts\activate
 uvicorn app.main:app --reload
 ```
 
-Swagger:
+Das Backend ist danach erreichbar unter:
 
 ```text
-http://127.0.0.1:8000/docs
+http://127.0.0.1:8000
 ```
 
-## 6. Ollama starten
-
-```bash
-ollama serve
-```
-
-Prüfen:
-
-```bash
-ollama list
-```
-
-Erwartetes Modell:
-
-```text
-llama3.2:3b
-```
-
-## 7. Frontend starten
+### 7.6 Frontend starten
 
 ```bash
 cd frontend
@@ -156,123 +164,40 @@ npm install
 npm run dev
 ```
 
-Anwendung:
+---
 
-```text
-http://localhost:5173
-```
+## 8. API-Dokumentation
+
+Die vollständige Beschreibung aller Endpunkte befindet sich in der Datei `API.md`.
+
+Bei laufendem Backend steht außerdem die automatisch erzeugte Dokumentation zur Verfügung:
+
+| Dokumentation | Adresse                            |
+|---------------|------------------------------------|
+| Swagger UI    | `http://127.0.0.1:8000/docs`       |
+| OpenAPI-Schema | `http://127.0.0.1:8000/openapi.json` |
+
+Übersicht der Endpunkte:
+
+| Methode | Endpoint                          | Beschreibung                          |
+|---------|-----------------------------------|---------------------------------------|
+| POST    | `/api/auth/register`              | Neuen Benutzer registrieren           |
+| POST    | `/api/auth/login`                 | Benutzer anmelden                     |
+| GET     | `/api/categories`                 | Alle Kategorien abrufen               |
+| GET     | `/api/questions`                  | Alle Fragen abrufen                   |
+| GET     | `/api/questions?category_id={id}` | Fragen einer Kategorie abrufen        |
+| POST    | `/api/quiz/submit`                | Quiz absenden und auswerten           |
+| GET     | `/api/quiz/history/{user_id}`     | Quiz-Historie eines Benutzers abrufen |
+| POST    | `/api/ai/feedback`                | KI-Feedback generieren                |
 
 ---
 
-# API-Endpunkte
+## 9. Projektstatus
 
-## Authentifizierung
-
-```text
-POST /api/auth/register
-POST /api/auth/login
-```
-
-## KI-Feedback
-
-```text
-POST /api/ai/feedback
-```
-
-## Kategorien
-
-```text
-GET /api/categories
-```
-
-## Fragen
-
-```text
-GET /api/questions
-GET /api/questions?category_id={id}
-```
-
-## Quiz
-
-```text
-POST /api/quiz/submit
-GET /api/quiz/history/{user_id}
-```
-
----
-
-# Datenbankstruktur
-
-```text
-user
-category
-questions
-answer_option
-quiz_attempts
-results
-result_answer
-```
-
-## Geplanter Datenfluss
-
-```text
-MySQL
-↓
-Kategorien
-↓
-Fragen
-↓
-Antwortmöglichkeiten
-↓
-Frontend Quiz
-
-Antworten
-↓
-Backend Auswertung
-↓
-MySQL Speicherung
-
-Antworten
-↓
-Ollama
-↓
-KI-Feedback
-↓
-Frontend
-```
-
----
-
-# KI-Feedback
-
-Die KI generiert keine Quizfragen, sondern liefert individuelles Feedback zu den Antworten der Lernenden.
-
-Die KI erklärt:
-
-- Warum eine Antwort falsch ist
-- Warum die richtige Antwort korrekt ist
-- Welches Thema wiederholt werden sollte
-
----
-
-# Projektstatus
-
-✅ Backend fertig
-
-✅ Authentifizierung fertig
-
-✅ KI-Feedback integriert
-
-✅ MySQL integriert
-
-✅ Frontend integriert
-
-✅ Datenbank verbunden
-
-🟡 Quiz-Daten befüllen
-
-🟡 Lernfortschritt testen
-
-🟡 Lernverlauf testen
-
-🟡 Abschlusspräsentation vorbereiten
+| Status | Bereich                              |
+|--------|--------------------------------------|
+| ✅     | Kategorien und Fragen aus MySQL      |
+| ✅     | Quiz-Abgabe und Auswertung           |
+| ✅     | Quiz-Historie                        |
+| ✅     | KI-Feedback integriert               |
+| 🟡     | Abschlusspräsentation und Projektdemonstration vorbereiten |
