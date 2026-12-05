@@ -90,6 +90,7 @@ export function normalizeSubmission(saved, question, selected) {
     questionId: question.id,
     ok,
     aiCorrectAnswers,
+    ai_feedback: typeof saved.ai_feedback === "string" ? saved.ai_feedback : null,
     completed: saved.completed ?? true,
   };
 }

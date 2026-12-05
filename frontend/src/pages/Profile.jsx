@@ -3,29 +3,12 @@ import { api } from "../services/api";
 import { learningAreas } from "../data/learningAreas";
 import LessonContent from "../components/LessonContent";
 
-export default function Profile({
-  grading,
-  user,
-  courses,
-  course,
-  pool,
-  step,
-  question,
-  done,
-  selected,
-  graded,
-  onTopic,
-  onStep,
-  onSelect,
-  onGrade,
-  onNext,
-  onDashboard,
-}) {
+export function AnswerFeedback({ feedback, question, selected }) {
   const [ai, setAi] = useState({ loading: false, text: "", error: "" }),
     [retry, setRetry] = useState(0);
   useEffect(() => {
     setAi({ loading: false, text: "", error: "" });
-    if (!graded || !question) return;
+    if (feedback && retry === 0) return;
     const controller = new AbortController();
     if (!question.aiCorrectAnswers?.length) {
       setAi({
@@ -54,7 +37,50 @@ export default function Profile({
         if (!controller.signal.aborted) setAi({ loading: false, text: "", error: error.message });
       });
     return () => controller.abort();
-  }, [question?.id, graded, retry]);
+  }, [question.id, feedback, retry]);
+  const explanation = feedback && retry === 0 ? feedback : ai.text;
+  return (
+    <section className="ai-feedback" aria-label="Feedback zur Antwort">
+      <h4>Feedback zu deiner Antwort</h4>
+      {ai.loading && <p role="status">Die KI erklärt deine Antwort …</p>}
+      {ai.error && (
+        <p className="form-error" role="alert">
+          {ai.error}
+        </p>
+      )}
+      {explanation && (
+        <p className="ai-answer" role="status">
+          {explanation}
+        </p>
+      )}
+      {!ai.loading && (
+        <button className="textbutton" onClick={() => setRetry((n) => n + 1)}>
+          KI-Erklärung erneut anfordern
+        </button>
+      )}
+    </section>
+  );
+}
+
+export default function Profile({
+  grading,
+  user,
+  courses,
+  course,
+  pool,
+  step,
+  question,
+  done,
+  selected,
+  graded,
+  feedback,
+  onTopic,
+  onStep,
+  onSelect,
+  onGrade,
+  onNext,
+  onDashboard,
+}) {
   const lesson = course.lessons?.[question?.lesson ?? 0] || course.lessons?.[0];
   return (
     <>
@@ -149,25 +175,12 @@ export default function Profile({
                     </strong>
                     <small> · Bewertung gespeichert</small>
                   </div>
-                  <section className="ai-feedback" aria-label="KI-Erklärung">
-                    <h4>Erklärung der KI</h4>
-                    {ai.loading && <p role="status">Die KI erklärt deine Antwort …</p>}
-                    {ai.error && (
-                      <p className="form-error" role="alert">
-                        {ai.error}
-                      </p>
-                    )}
-                    {ai.text && (
-                      <p className="ai-answer" role="status">
-                        {ai.text}
-                      </p>
-                    )}
-                    {!ai.loading && (
-                      <button className="textbutton" onClick={() => setRetry((n) => n + 1)}>
-                        KI-Erklärung erneut anfordern
-                      </button>
-                    )}
-                  </section>
+                  <AnswerFeedback
+                    key={question.id}
+                    feedback={feedback}
+                    question={question}
+                    selected={selected}
+                  />
                   <div className="exercise-actions">
                     <button className="textbutton" onClick={() => onStep(step)}>
                       Noch einmal üben
@@ -189,7 +202,7 @@ export default function Profile({
                   disabled={!selected.length || grading}
                   onClick={onGrade}
                 >
-                  {grading ? "Antwort wird geprüft …" : "Antwort prüfen"}
+                  {grading ? "Antwort und KI-Feedback werden vorbereitet …" : "Antwort prüfen"}
                 </button>
               )}
             </section>
