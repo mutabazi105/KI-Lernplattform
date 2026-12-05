@@ -33,7 +33,7 @@ async def submit_quiz(
         raise HTTPException(status_code=404, detail="Kategorie nicht gefunden.")
 
     try:
-        # 2. Quiz-Versuch finden oder erstellen (OHNE FOR UPDATE)
+        # 2. Quiz-Versuch finden oder erstellen
         if quiz.attempt_id is None:
             attempt = QuizAttempt(
                 user_id=quiz.user_id,
@@ -49,7 +49,7 @@ async def submit_quiz(
                 QuizAttempt.attempt_id == quiz.attempt_id,
                 QuizAttempt.user_id == quiz.user_id,
                 QuizAttempt.category_id == quiz.category_id
-            ).first() # <-- FOR UPDATE REMOVED HERE
+            ).first()
 
             if not attempt:
                 raise HTTPException(status_code=404, detail="Quiz-Versuch nicht gefunden.")
@@ -100,34 +100,31 @@ async def submit_quiz(
         correct_ids = {answer.answer_id for answer in correct_answers}
         is_correct = selected_ids == correct_ids
 
-        # --- 7. KI-FEEDBACK GENERIEREN ---
+        # --- 7. KI-FEEDBACK GENERIEREN (für richtige UND falsche Antworten) ---
         ai_feedback_text = ""
         
-        if not is_correct:
-            try:
-                correct_text = ", ".join([str(ans.answer_text) for ans in correct_answers if ans.answer_text])
-                user_text = ", ".join([str(ans.answer_text) for ans in selected_answers if ans.answer_text]) if selected_answers else "Keine Antwort ausgewählt"
-                
-                print(f"\n--- AI DEBUG START ---")
-                print(f"Calling AI for Question: {question.question_text}")
+        try:
+            correct_text = ", ".join([str(ans.answer_text) for ans in correct_answers if ans.answer_text])
+            user_text = ", ".join([str(ans.answer_text) for ans in selected_answers if ans.answer_text]) if selected_answers else "Keine Antwort ausgewählt"
+            
+            print(f"\n--- AI DEBUG START ---")
+            print(f"Calling AI for Question: {question.question_text}")
+            print(f"Is Correct: {is_correct}")
 
-                ai_feedback_text = await generate_ai_feedback(
-                    question_text=question.question_text,
-                    correct_answer=correct_text,
-                    user_answer=user_text,
-                    is_correct=False
-                )
-                
-                print(f"--- AI DEBUG END ---\n")
+            ai_feedback_text = await generate_ai_feedback(
+                question_text=question.question_text,
+                correct_answer=correct_text,
+                user_answer=user_text,
+                is_correct=is_correct
+            )
+            
+            print(f"--- AI DEBUG END ---\n")
 
-            except Exception as ai_err:
-                print(f"!!! AI CRASHED: {ai_err}")
-                ai_feedback_text = "Die KI konnte gerade kein Feedback generieren. Bitte prüfe die Antwort im Lernmaterial."
-        else:
-            ai_feedback_text = "Richtige Antwort! Super gemacht."
+        except Exception as ai_err:
+            print(f"!!! AI CRASHED: {ai_err}")
+            ai_feedback_text = "Die KI konnte gerade kein Feedback generieren. Bitte prüfe die Antwort im Lernmaterial."
 
         # 8. JETZT erst die Datenbank sperren und das Ergebnis speichern
-        # Wir holen den Attempt noch einmal mit FOR UPDATE, um sicherzugehen
         if quiz.attempt_id is not None:
             attempt = db.query(QuizAttempt).filter(
                 QuizAttempt.attempt_id == attempt.attempt_id
@@ -153,7 +150,7 @@ async def submit_quiz(
 
         answered_count = db.query(Result).filter(Result.attempt_id == attempt.attempt_id).count()
 
-        if answered_count == attempt.total_questions:
+        if answered_count >= attempt.total_questions:
             attempt.completed_at = datetime.now()
 
         db.commit()
@@ -182,3 +179,66 @@ async def submit_quiz(
         print(f"Unerwarteter Datenbank-Fehler: {e}")
         db.rollback()
         raise HTTPException(status_code=500, detail="Fehler beim Speichern des Quizergebnisses.")
+
+
+# ==========================================
+# HISTORY ENDPOINT (Wiederhergestellt)
+# ==========================================
+@router.get("/history/{user_id}", summary="Quiz-Verlauf abrufen")
+def get_quiz_history(
+    user_id: int,
+    db: Session = Depends(get_db)
+) -> Dict[str, Any]:
+    """
+    Ruft den gesamten Quiz-Verlauf eines Benutzers ab.
+    """
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden.")
+
+    attempts = db.query(QuizAttempt).filter(
+        QuizAttempt.user_id == user_id
+    ).order_by(QuizAttempt.started_at.desc()).all()
+
+    history = []
+
+    for attempt in attempts:
+        category = db.query(Category).filter(Category.category_id == attempt.category_id).first()
+        results = db.query(Result).filter(Result.attempt_id == attempt.attempt_id).all()
+
+        question_results = []
+
+        for result in results:
+            question = db.query(Question).filter(Question.question_id == result.question_id).first()
+            
+            selected_answers = db.query(ResultAnswer, AnswerOption).join(
+                AnswerOption, ResultAnswer.answer_id == AnswerOption.answer_id
+            ).filter(ResultAnswer.result_id == result.result_id).all()
+
+            question_results.append({
+                "question_id": result.question_id,
+                "question_text": question.question_text if question else None,
+                "is_correct": result.is_correct,
+                "ai_feedback": result.ai_feedback,
+                "selected_answers": [
+                    {"answer_id": ans.answer_id, "answer_text": ans.answer_text}
+                    for _, ans in selected_answers
+                ]
+            })
+
+        history.append({
+            "attempt_id": attempt.attempt_id,
+            "category_id": attempt.category_id,
+            "category_name": category.category_name if category else None,
+            "started_at": attempt.started_at,
+            "completed_at": attempt.completed_at,
+            "score": attempt.score,
+            "total_questions": attempt.total_questions,
+            "results": question_results
+        })
+
+    return {
+        "user_id": user_id,
+        "username": user.username,
+        "quiz_history": history
+    }
