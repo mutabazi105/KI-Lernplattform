@@ -14,7 +14,7 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema learnsmart
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `learnsmart` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci ;
+CREATE SCHEMA IF NOT EXISTS `learnsmart` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci ;
 USE `learnsmart` ;
 
 -- -----------------------------------------------------
@@ -30,7 +30,7 @@ UNIQUE INDEX `category_key_UNIQUE` (`category_key` ASC) VISIBLE)
 ENGINE = InnoDB
 AUTO_INCREMENT = 15
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`questions` (
 ENGINE = InnoDB
 AUTO_INCREMENT = 13
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`answer_option` (
 ENGINE = InnoDB
 AUTO_INCREMENT = 57
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`user` (
 ENGINE = InnoDB
 AUTO_INCREMENT = 6
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`quiz_attempts` (
 ENGINE = InnoDB
 AUTO_INCREMENT = 5
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`results` (
 ENGINE = InnoDB
 AUTO_INCREMENT = 15
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 -- -----------------------------------------------------
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS `learnsmart`.`result_answer` (
     REFERENCES `learnsmart`.`results` (`result_id`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
+COLLATE = utf8mb4_general_ci;
 
 
 SET SQL_MODE=@OLD_SQL_MODE;
@@ -196,6 +196,7 @@ VALUES
 -- Fragen einfügen
 -- -----------------------------------------------------
 
+
 INSERT INTO `questions`
 (`question_id`, `category_id`, `question_text`, `difficulty`)
 VALUES
@@ -210,7 +211,41 @@ VALUES
 (9, 2, 'Welcher CSS-Selektor wählt alle Elemente mit der Klasse box aus?', 'easy'),
 (10, 2, 'Welche CSS-Eigenschaft ändert die Textfarbe?', 'easy'),
 (11, 2, 'Welche Eigenschaft legt den Abstand außerhalb eines Elements fest?', 'medium'),
-(12, 2, 'Welche Aussagen über Flexbox sind richtig?', 'medium');
+(12, 2, 'Welche Aussagen über Flexbox sind richtig?', 'medium'),
+(13, 5, 'Was ist JavaScript?', 'easy'),
+(14, 5, 'Welche Schlüsselwörter können zur Deklaration von Variablen verwendet werden?', 'easy'),
+(15, 5, 'Was gibt typeof "Hallo" zurück?', 'easy'),
+(16, 5, 'Was ist der Unterschied zwischen == und === in JavaScript?', 'medium'),
+(17, 5, 'Was passiert bei const zahlen = [1, 2, 3]; zahlen.push(4);?', 'medium'),
+(18, 6, 'Wofür wird Python häufig verwendet?', 'easy'),
+(19, 6, 'Wie gibt man in Python einen Text auf der Konsole aus?', 'easy'),
+(20, 6, 'Welchen Datentyp hat der Wert True in Python?', 'easy'),
+(21, 6, 'Was gibt len([10, 20, 30, 40]) zurück?', 'medium'),
+(22, 6, 'Was ist der Unterschied zwischen einer Liste und einem Tupel in Python?', 'medium'),
+(23, 7, 'Was ist React?', 'easy'),
+(24, 7, 'Welche Syntax wird in React häufig verwendet, um HTML-ähnliche Elemente in JavaScript zu schreiben?', 'easy'),
+(25, 7, 'Welcher Hook wird verwendet, um den Zustand einer React-Komponente zu verwalten?', 'medium'),
+(26, 7, 'Wofür wird der Hook useEffect verwendet?', 'medium'),
+(27, 7, 'Warum verwendet man key beim Rendern einer Liste in React?', 'hard'),
+(28, 3, 'Welcher Befehl gibt in PHP Text aus?', 'easy'),
+(29, 3, 'Mit welchem Zeichen beginnt eine Variable in PHP?', 'easy'),
+(30, 3, 'Welcher Operator wird in PHP für einen strikten Vergleich verwendet?', 'medium'),
+(31, 3, 'Welche Funktion zählt die Elemente eines Arrays in PHP?', 'medium'),
+(32, 4, 'Mit welchem SQL-Befehl liest man Daten aus einer Tabelle?', 'easy'),
+(33, 4, 'Mit welchem Befehl fügt man neue Datensätze ein?', 'easy'),
+(34, 4, 'Wofür verwendet man eine WHERE-Klausel?', 'medium'),
+(35, 4, 'Was ist ein Primärschlüssel (PRIMARY KEY)?', 'medium'),
+(36, 10, 'Was ist PostgreSQL?', 'easy'),
+(37, 10, 'Mit welchem SQL-Befehl erstellt man eine neue Tabelle?', 'easy'),
+(38, 10, 'Was ist eine PRIMARY KEY-Spalte?', 'medium'),
+(39, 10, 'Wofür verwendet man einen FOREIGN KEY?', 'medium'),
+(40, 10, 'Mit welchem Befehl ändert man vorhandene Daten?', 'medium'),
+(41, 11, 'Was ist SQLite?', 'easy'),
+(42, 11, 'Wo speichert SQLite normalerweise die Daten?', 'easy'),
+(43, 11, 'Welcher SQL-Befehl liest Daten aus einer Tabelle?', 'easy'),
+(44, 11, 'Welche Programmiersprache bietet eine integrierte SQLite-Unterstützung?', 'medium'),
+(45, 11, 'Was bedeutet ein PRIMARY KEY in SQLite?', 'medium');
+
 
 -- -----------------------------------------------------
 -- Antwortmöglichkeiten einfügen
@@ -262,4 +297,136 @@ VALUES
 (53, 12, 'Flexbox eignet sich für eindimensionale Layouts.', 1),
 (54, 12, 'display: flex aktiviert Flexbox.', 1),
 (55, 12, 'Flexbox funktioniert nur mit Bildern.', 0),
-(56, 12, 'justify-content steuert die Ausrichtung entlang der Hauptachse.', 1);
+(56, 12, 'justify-content steuert die Ausrichtung entlang der Hauptachse.', 1),
+(57, 13, 'Eine Programmiersprache für Webentwicklung.', 1),
+(58, 13, 'Ein Datenbanksystem.', 0),
+(59, 13, 'Ein Betriebssystem.', 0),
+(60, 13, 'Ein Bildbearbeitungsprogramm.', 0),
+(61, 14, 'var', 1),
+(62, 14, 'let', 1),
+(63, 14, 'const', 1),
+(64, 14, 'define', 0),
+(65, 15, 'number', 0),
+(66, 15, 'string', 1),
+(67, 15, 'boolean', 0),
+(68, 15, 'object', 0),
+(69, 16, 'Es gibt keinen Unterschied.', 0),
+(70, 16, '== vergleicht den Wert, === vergleicht Wert und Datentyp.', 1),
+(71, 16, '=== vergleicht nur den Datentyp.', 0),
+(72, 16, '== funktioniert nur mit Zahlen.', 0),
+(73, 17, 'Es entsteht ein Fehler, weil const keine Änderungen erlaubt.', 0),
+(74, 17, 'Das Array wird zu [1, 2, 3, 4].', 1),
+(75, 17, 'Das Array wird gelöscht.', 0),
+(76, 17, 'Die Variable wird automatisch zu let.', 0),
+(77, 18, 'Datenanalyse und Automatisierung', 1),
+(78, 18, 'Nur für Bildbearbeitung', 0),
+(79, 18, 'Nur für Betriebssysteme', 0),
+(80, 18, 'Ausschließlich für Datenbanken', 0),
+(81, 19, 'echo("Hallo")', 0),
+(82, 19, 'print("Hallo")', 1),
+(83, 19, 'console.log("Hallo")', 0),
+(84, 19, 'write("Hallo")', 0),
+(85, 20, 'str', 0),
+(86, 20, 'int', 0),
+(87, 20, 'bool', 1),
+(88, 20, 'float', 0),
+(89, 21, '3', 0),
+(90, 21, '4', 1),
+(91, 21, '10', 0),
+(92, 21, '40', 0),
+(93, 22, 'Listen sind veränderbar, Tupel normalerweise nicht.', 1),
+(94, 22, 'Tupel können nur Zahlen speichern.', 0),
+(95, 22, 'Listen können keine Texte speichern.', 0),
+(96, 22, 'Es gibt keinen Unterschied.', 0),
+(97, 23, 'Eine JavaScript-Bibliothek zur Erstellung von Benutzeroberflächen.', 1),
+(98, 23, 'Eine Programmiersprache.', 0),
+(99, 23, 'Ein Datenbanksystem.', 0),
+(100, 23, 'Ein Betriebssystem.', 0),
+(101, 24, 'SQL', 0),
+(102, 24, 'JSX', 1),
+(103, 24, 'XML', 0),
+(104, 24, 'PHP', 0),
+(105, 25, 'useEffect', 0),
+(106, 25, 'useState', 1),
+(107, 25, 'useRouter', 0),
+(108, 25, 'useFetch', 0),
+(109, 26, 'Für Seiteneffekte wie API-Aufrufe.', 1),
+(110, 26, 'Zum Erstellen von CSS-Dateien.', 0),
+(111, 26, 'Zum Speichern von Daten in MySQL.', 0),
+(112, 26, 'Zum Definieren von HTML-Elementen.', 0),
+(113, 27, 'Damit React Elemente eindeutig identifizieren und Änderungen effizient erkennen kann.', 1),
+(114, 27, 'Damit alle Elemente dieselbe Farbe bekommen.', 0),
+(115, 27, 'Damit die Liste automatisch sortiert wird.', 0),
+(116, 27, 'Damit die Elemente in der Datenbank gespeichert werden.', 0),
+(117, 28, 'echo', 1),
+(118, 28, 'printText', 0),
+(119, 28, 'console.log', 0),
+(120, 28, 'display', 0),
+(121, 29, '#', 0),
+(122, 29, '$', 1),
+(123, 29, '@', 0),
+(124, 29, '&', 0),
+(125, 30, '=', 0),
+(126, 30, '==', 0),
+(127, 30, '===', 1),
+(128, 30, '!=', 0),
+(129, 31, 'length()', 0),
+(130, 31, 'count()', 1),
+(131, 31, 'size()', 0),
+(132, 31, 'total()', 0),
+(133, 32, 'SELECT', 1),
+(134, 32, 'INSERT', 0),
+(135, 32, 'UPDATE', 0),
+(136, 32, 'DELETE', 0),
+(137, 33, 'SELECT', 0),
+(138, 33, 'INSERT INTO', 1),
+(139, 33, 'UPDATE', 0),
+(140, 33, 'DROP', 0),
+(141, 34, 'Um Zeilen nach einer Bedingung zu filtern', 1),
+(142, 34, 'Um eine Datenbank zu erstellen', 0),
+(143, 34, 'Um immer eine Tabelle zu löschen', 0),
+(144, 34, 'Um Spalten zu sortieren', 0),
+(145, 35, 'Eine Spalte, die jede Zeile eindeutig identifiziert', 1),
+(146, 35, 'Ein Befehl zum Löschen von Daten', 0),
+(147, 35, 'Eine Art von Datenbank', 0),
+(148, 35, 'Eine Funktion zum Zählen von Zeilen', 0),
+(149, 36, 'Ein relationales Datenbankmanagementsystem.', 1),
+(150, 36, 'Eine Programmiersprache.', 0),
+(151, 36, 'Ein Betriebssystem.', 0),
+(152, 36, 'Ein Texteditor.', 0),
+(153, 37, 'CREATE TABLE', 1),
+(154, 37, 'MAKE TABLE', 0),
+(155, 37, 'NEW TABLE', 0),
+(156, 37, 'ADD DATABASE', 0),
+(157, 38, 'Eine Spalte zur eindeutigen Identifikation eines Datensatzes.', 1),
+(158, 38, 'Eine Spalte für Kommentare.', 0),
+(159, 38, 'Eine Spalte, die immer leer bleibt.', 0),
+(160, 38, 'Eine Spalte für Bilder.', 0),
+(161, 39, 'Um Tabellen miteinander zu verknüpfen.', 1),
+(162, 39, 'Um Daten automatisch zu sortieren.', 0),
+(163, 39, 'Um Passwörter zu verschlüsseln.', 0),
+(164, 39, 'Um eine Datenbank zu löschen.', 0),
+(165, 40, 'UPDATE', 1),
+(166, 40, 'SELECT', 0),
+(167, 40, 'CREATE', 0),
+(168, 40, 'DROP', 0),
+(169, 41, 'Ein leichtgewichtiges relationales Datenbanksystem.', 1),
+(170, 41, 'Eine Programmiersprache.', 0),
+(171, 41, 'Ein Betriebssystem.', 0),
+(172, 41, 'Ein Webbrowser.', 0),
+(173, 42, 'In einer lokalen Datenbankdatei.', 1),
+(174, 42, 'Nur im Internet.', 0),
+(175, 42, 'In einer CSS-Datei.', 0),
+(176, 42, 'Im Arbeitsspeicher ohne Datei.', 0),
+(177, 43, 'SELECT', 1),
+(178, 43, 'INSERT', 0),
+(179, 43, 'DELETE', 0),
+(180, 43, 'CREATE', 0),
+(181, 44, 'Python', 1),
+(182, 44, 'HTML', 0),
+(183, 44, 'CSS', 0),
+(184, 44, 'XML', 0),
+(185, 45, 'Er identifiziert jeden Datensatz eindeutig.', 1),
+(186, 45, 'Er löscht automatisch alle Daten.', 0),
+(187, 45, 'Er speichert nur Texte.', 0),
+(188, 45, 'Er verbindet SQLite mit dem Internet.', 0);

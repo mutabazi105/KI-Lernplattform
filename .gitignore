@@ -18,3 +18,5 @@ dist/
 
 # Editor
 .vscode/
+# Lokale Sicherungskopien
+*.backup
