@@ -69,11 +69,11 @@ async def generate_ai_feedback(
                     "prompt": prompt,
                     "stream": False,
                     "options": {
-                        "num_predict": 220,
+                        "num_predict": 150,
                         "temperature": 0.2
                     }
                 },
-                timeout=60.0
+                timeout=180.0
             )
 
             response.raise_for_status()
