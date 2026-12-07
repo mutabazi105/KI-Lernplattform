@@ -124,14 +124,24 @@ git clone https://github.com/mutabazi105/KI-Lernplattform.git
 cd KI-Lernplattform
 ```
 
-### 7.3 Datenbank einrichten
+### 7.3 Datenbank und Umgebungsvariablen einrichten
 
 1. MySQL-Server starten.
-2. Eine Datenbank für das Projekt anlegen.
-3. Die Tabellen und Beispieldaten des Projekts einspielen.
-4. Die Zugangsdaten in der Konfiguration des Backends eintragen.
+2. Eine Datenbank mit dem Namen `learnsmart` anlegen.
+3. Importieren Sie die Datei `database/learnsmart.sql` in diese Datenbank, um alle Tabellen und Beispieldaten zu erstellen.
+4. Erstellen Sie im `backend`-Ordner eine Datei namens `.env` mit folgendem Inhalt (oder kopieren Sie die `.env.example` und benennen Sie sie in `.env` um):
 
-Verwendete Tabellen: `user`, `category`, `questions`, `answer_option`, `quiz_attempts`, `results`, `result_answer`.
+```text
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=learnsmart
+DB_USER=root
+DB_PASSWORD=your_password_here
+
+OLLAMA_URL=http://localhost:11434
+
+```
+
 
 ### 7.4 KI-Modell bereitstellen
 
