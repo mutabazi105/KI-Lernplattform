@@ -202,7 +202,14 @@ Bei laufendem Backend steht außerdem die automatisch erzeugte Dokumentation zur
 
 ---
 
-## 9. Projektstatus
+
+## 9. Agiler Prozess
+
+Das Projekt wurde mit Scrum umgesetzt. Die Aufgabenverteilung erfolgte über ein Trello-Board (Sprint-Backlog, In Progress, Done). Die Kommunikation und Code-Reviews fanden über GitHub Pull Requests und wöchentliche Team-Meetings statt.
+
+---
+
+## 10. Projektstatus
 
 | Status | Bereich                              |
 |--------|--------------------------------------|
