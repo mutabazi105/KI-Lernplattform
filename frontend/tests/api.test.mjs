@@ -202,3 +202,29 @@ test("Login übernimmt den echten Namen und die Benutzer-ID des Team-Backends", 
     email: "hadis@example.com",
   });
 });
+
+test("KI-Anfragen und Quiz-Abgabe erhalten mehr Zeit als normale Leseanfragen", async () => {
+  const original = globalThis.setTimeout;
+  const timeouts = [];
+  globalThis.setTimeout = (callback, delay) => {
+    timeouts.push(delay);
+    return original(callback, delay);
+  };
+  try {
+    const client = createApiClient({
+      authPrefix: "/api/auth",
+      fetcher: async () => Response.json({ ai_feedback: "Eine Erklärung vom KI-Dienst." }),
+    });
+    await client.learning("/api/questions/");
+    await client.learning("/api/quiz/submit", { answers: [] });
+    await client.feedback({
+      question: "Frage",
+      correctAnswers: ["A"],
+      userAnswers: ["B"],
+      isCorrect: false,
+    });
+    assert.deepEqual(timeouts, [15000, 195000, 195000]);
+  } finally {
+    globalThis.setTimeout = original;
+  }
+});

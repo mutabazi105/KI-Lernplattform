@@ -141,7 +141,11 @@ export function createApiClient({
     learning(path, body, signal) {
       if (!/^\/api\/(categories\/|questions\/|quiz\/submit|quiz\/history\/\d+)$/.test(path))
         throw new ApiError("Ungültiger Lern-API-Pfad.");
-      return request(path, { body, signal });
+      return request(path, {
+        body,
+        signal,
+        timeout: path === "/api/quiz/submit" ? 195000 : 15000,
+      });
     },
     async register({ name, email, password }, signal) {
       return authenticate(
@@ -191,7 +195,7 @@ export function createApiClient({
           ...(typeof isCorrect === "boolean" ? { is_correct: isCorrect } : {}),
         },
         signal,
-        timeout: 75000,
+        timeout: 195000,
       });
       if (typeof data.ai_feedback !== "string" || !data.ai_feedback.trim())
         throw new ApiError("Der Feedback-Dienst hat keine Erklärung zurückgegeben.");

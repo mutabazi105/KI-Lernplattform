@@ -326,6 +326,7 @@ export default function App() {
               done={progress.done}
               selected={selected}
               graded={graded}
+              feedback={database.result?.ai_feedback}
               onTopic={chooseTopic}
               onStep={chooseStep}
               onSelect={(index) =>

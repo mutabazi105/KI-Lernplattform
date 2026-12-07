@@ -177,3 +177,15 @@ test("Historische Ergebnisse bleiben sichtbar, auch wenn eine alte Frage nicht m
   assert.equal(progress.history[0].topic, "CSS");
   assert.deepEqual(progress.done, []);
 });
+
+test("Gespeichertes Feedback der Team-API bleibt im Bewertungsergebnis erhalten", () => {
+  const question = { id: 1, answerIds: [10, 20], a: ["A", "B"] };
+  for (const is_correct of [true, false]) {
+    const saved = { attempt_id: 7, is_correct, ai_feedback: "Bereits gespeichertes Feedback" };
+    assert.equal(normalizeSubmission(saved, question, [0]).ai_feedback, saved.ai_feedback);
+  }
+  assert.equal(
+    normalizeSubmission({ attempt_id: 7, is_correct: true }, question, [0]).ai_feedback,
+    null,
+  );
+});
