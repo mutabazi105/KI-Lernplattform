@@ -69,6 +69,10 @@ MySQL     Ollama
 | MySQL           | Speicherung von Benutzern, Kategorien, Fragen und Ergebnissen |
 | Ollama          | Lokale Bereitstellung des Sprachmodells für das KI-Feedback |
 
+### Datenbankmodell (ER-Diagramm)
+
+![Datenbankmodell](docs/datenmodell.png)
+
 ---
 
 ## 5. Lernablauf
