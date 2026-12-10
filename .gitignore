@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Umgebungsvariablen
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+
+# Protokolldateien
+*.log
+
+# Editor
+.vscode/
+# Lokale Sicherungskopien
+*.backup

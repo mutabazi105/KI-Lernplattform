@@ -1,0 +1,756 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root,
+main {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #172a43;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+.part:focus-visible {
+  outline: 3px solid #125de8;
+  outline-offset: 4px;
+}
+.intro {
+  position: relative;
+  border: 0;
+  overflow: hidden;
+  text-align: left;
+  color: #142841;
+  background: radial-gradient(ellipse at 72% 43%, #e1f0ff 0, #f8fbff 48%, #e7edf5 100%);
+  isolation: isolate;
+  perspective: 1000px;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.orbit {
+  position: absolute;
+  left: 70%;
+  top: 49%;
+  width: min(65vw, 80vh);
+  aspect-ratio: 1;
+  border: 1px solid #759ed0;
+  border-radius: 50%;
+  box-shadow: 0 0 30px #b5d7fa66;
+  transform-style: preserve-3d;
+  animation: orbit 12s linear infinite;
+}
+.orbit.two {
+  animation: orbit2 15s linear infinite;
+  border-color: #9786d3;
+  width: min(58vw, 68vh);
+}
+.orbit.three {
+  animation: orbit3 18s linear infinite;
+  border-color: #6cb7bf;
+  width: min(70vw, 87vh);
+}
+@keyframes orbit {
+  from {
+    transform: translate(-50%, -50%) rotateX(65deg) rotateY(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateX(65deg) rotateY(360deg);
+  }
+}
+@keyframes orbit2 {
+  from {
+    transform: translate(-50%, -50%) rotateY(65deg) rotateX(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateY(65deg) rotateX(360deg);
+  }
+}
+@keyframes orbit3 {
+  from {
+    transform: translate(-50%, -50%) rotateZ(0deg) rotateY(45deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateZ(360deg) rotateY(45deg);
+  }
+}
+.flight {
+  position: absolute;
+  left: 70%;
+  top: 49%;
+  width: min(55vw, 74vh);
+  height: min(70vw, 78vh);
+  transform: translate(-50%, -50%);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(15px 35px 25px #284d7f30);
+  transform-style: preserve-3d;
+}
+.flight .robot {
+  animation: float 4s ease-in-out infinite;
+}
+.flight .robot-dance,
+.flight .arm,
+.flight .forearm,
+.flight .leg,
+.flight .head {
+  animation: none !important;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-28px) rotate(-3deg);
+  }
+  0%,
+  100% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+.welcome {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 67%;
+  pointer-events: none;
+}
+.welcome span,
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #385e91;
+}
+.welcome h1 {
+  font-size: clamp(44px, 7vw, 112px);
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+  margin: 22px 0;
+  font-weight: 700;
+}
+.welcome p {
+  font-size: clamp(16px, 2vw, 25px);
+  color: #385e91;
+}
+.robot {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.metal {
+  stroke: #7f92a9;
+  stroke-width: 1.5;
+}
+.dark {
+  stroke: #567088;
+  stroke-width: 1.2;
+}
+.joint {
+  fill: #182f49;
+  stroke: #a7b8cc;
+  stroke-width: 4;
+}
+.accentline {
+  stroke: var(--accent);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+}
+.engrave {
+  font-size: 23px;
+  text-anchor: middle;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  fill: #172c43;
+  paint-order: stroke;
+  stroke: #edf4fc;
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+.engrave.small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.engrave.tiny {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.engrave.large {
+  font-size: 24px;
+}
+.engrave.white {
+  fill: #fff;
+  stroke: none;
+}
+.part {
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.part:hover,
+.part:focus-visible {
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+.part:hover .metal {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.eye {
+  stroke: #a8edff;
+  stroke-width: 8;
+  stroke-linecap: round;
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+.eye.wink {
+  animation: wink 4s infinite;
+}
+.smile {
+  stroke: #235b8a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smile 4s ease-in-out infinite;
+}
+.upgrade {
+  pointer-events: none;
+}
+.gold {
+  fill: none;
+  stroke: #b68b2c;
+  stroke-width: 5;
+}
+.robot-dance,
+.arm,
+.forearm,
+.leg,
+.head,
+.torso {
+  transform-box: view-box;
+}
+.robot-dance {
+  transform-origin: 450px 385px;
+}
+.arm.left {
+  transform-origin: 304px 273px;
+}
+.arm.right {
+  transform-origin: 596px 273px;
+}
+.forearm.left {
+  transform-origin: 280px 358px;
+}
+.forearm.right {
+  transform-origin: 620px 358px;
+}
+.leg.left {
+  transform-origin: 383px 492px;
+}
+.leg.right {
+  transform-origin: 517px 492px;
+}
+.head {
+  transform-origin: 450px 217px;
+}
+.paused .robot-dance,
+.paused .arm,
+.paused .forearm,
+.paused .leg,
+.paused .head,
+.paused .eye,
+.paused .smile {
+  animation-play-state: paused !important;
+}
+@keyframes blink {
+  0%,
+  46%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes wink {
+  0%,
+  24%,
+  36%,
+  70%,
+  80%,
+  100% {
+    transform: scaleY(1);
+  }
+  28%,
+  32%,
+  74%,
+  77% {
+    transform: scaleY(0.07);
+  }
+}
+@keyframes smile {
+  0%,
+  100% {
+    transform: scaleX(0.9);
+  }
+  30%,
+  75% {
+    transform: scaleX(1.22);
+  }
+}
+.sr-motion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sr-motion:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  background: white;
+  padding: 10px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #142b4555;
+  backdrop-filter: blur(9px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+.sheet {
+  position: relative;
+  width: min(590px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: clamp(20px, 4vw, 42px);
+  border: 1px solid #d5dfec;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 90px #142b4540;
+}
+.sheet h2 {
+  font-size: clamp(30px, 4vw, 45px);
+  letter-spacing: -0.045em;
+  margin: 10px 0 20px;
+}
+.sheet h3 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+.sheet p {
+  line-height: 1.55;
+  color: #485f78;
+}
+.close {
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #173e59;
+  font-size: 26px;
+  color: #fff;
+}
+.sheet label {
+  display: block;
+  font-weight: 650;
+  margin: 14px 0;
+}
+.sheet input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #aebdd0;
+  border-radius: 9px;
+  margin-top: 7px;
+  background: #fbfdff;
+  color: #142841;
+}
+.primary,
+.textbutton,
+.options > button {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 17px;
+  font-weight: 700;
+}
+.primary {
+  background: linear-gradient(120deg, #103855d9, #22506da8 60%, #10334fd9);
+  color: white;
+  width: 100%;
+  margin-top: 12px;
+}
+.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.textbutton {
+  background: linear-gradient(120deg, #103855d9, #22506da8 60%, #10334fd9);
+  color: #fff;
+  margin-top: 10px;
+  width: 100%;
+}
+.options {
+  display: grid;
+  gap: 9px;
+}
+.options > button,
+.option {
+  background: #f4f7fc;
+  border: 1px solid #cbd8e6;
+  text-align: left;
+  color: #1b3754;
+}
+.sheet .option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 10px;
+  margin: 0;
+}
+.option input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+}
+.option.correct {
+  background: #e5f5ed;
+  border-color: #5caa86;
+}
+.result {
+  background: #eef4fb;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+.result.good {
+  background: #e5f5ed;
+}
+.result.bad {
+  background: #fff2e5;
+}
+.result p {
+  margin: 6px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.metrics > div {
+  background: #f1f5fa;
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 14px;
+}
+.metrics strong {
+  display: block;
+  font-size: 40px;
+  color: var(--accent);
+}
+.bar {
+  height: 12px;
+  border-radius: 20px;
+  background: #e2eaf3;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.bar i {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.history {
+  border-bottom: 1px solid #e1e8f0;
+  padding: 10px 0;
+}
+@media (max-width: 650px) {
+  .welcome {
+    top: 16%;
+    transform: none;
+    left: 7%;
+    max-width: 90%;
+  }
+  .welcome h1 {
+    font-size: clamp(38px, 10vw, 65px);
+  }
+  .flight {
+    left: 50%;
+    top: 65%;
+    width: 95vw;
+    height: 55vh;
+  }
+  .orbit {
+    left: 50%;
+    top: 65%;
+    width: 85vw;
+  }
+  .orbit.two,
+  .orbit.three {
+    width: 80vw;
+  }
+  .sheet {
+    padding: 25px;
+  }
+  .sheet h2 {
+    padding-right: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .flight {
+    transform: translate(-50%, -50%);
+  }
+}
+.robot .engrave {
+  text-anchor: middle;
+}
+.robot .engrave {
+  font-weight: 850;
+  letter-spacing: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.robot .engrave.label-login {
+  font-size: 17px;
+}
+.robot .engrave.label-register {
+  font-size: 14px;
+}
+.robot .engrave.large {
+  font-size: 24px;
+}
+.robot .part:hover,
+.robot .part:focus-visible {
+  filter: drop-shadow(0 0 7px var(--accent));
+}
+.robot .part:hover .metal,
+.robot .part:focus-visible .metal {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.robot .part:hover .engrave,
+.robot .part:focus-visible .engrave {
+  fill: #075985;
+}
+.robot .part:hover .engrave.white,
+.robot .part:focus-visible .engrave.white {
+  fill: #a8edff;
+}
+.robot .leg-display {
+  fill: #102a43;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.robot .leg .part:hover .leg-display,
+.robot .leg .part:focus-visible .leg-display {
+  fill: #1e4565;
+  stroke-width: 3;
+}
+.robot .engrave.label-progress {
+  font-size: 13px;
+  font-weight: 850;
+}
+.robot .engrave.label-history {
+  font-size: 18px;
+  font-weight: 850;
+}
+.robot .leg .engrave.large {
+  font-size: 26px;
+  font-weight: 900;
+}
+.robot .engrave.label-topic {
+  font-size: 18px;
+  font-weight: 900;
+}
+.robot .engrave.label-quiz {
+  font-size: 24px;
+  font-weight: 900;
+}
+.robot .engrave.label-tips {
+  font-size: 18px;
+  font-weight: 900;
+}
+.robot .engrave.label-feedback {
+  font-size: 17px;
+  font-weight: 900;
+}
+.robot-dance {
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-dance {
+    transform: scale(0.98);
+  }
+}
+@keyframes apiSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.evolution-intro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.evolution-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.evolution-intro.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.evolution-skip {
+  position: absolute;
+  right: 24px;
+  padding: 12px 22px;
+  border: 1px solid #93eafa;
+  border-radius: 30px;
+  background: #12334df2;
+  color: white;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  transition: background 0.2s;
+  cursor: pointer;
+  top: max(24px, env(safe-area-inset-top));
+  z-index: 2;
+}
+.evolution-skip:hover {
+  background: #174780;
+}
+@media (max-width: 600px) {
+  .evolution-skip {
+    right: 15px;
+    top: max(24px, env(safe-area-inset-top));
+    z-index: 2;
+  }
+}
+.evolution-armor {
+  fill: #d6e4f2;
+  stroke: var(--accent);
+  stroke-width: 3;
+  pointer-events: none;
+}
+.evolution-face {
+  pointer-events: none;
+}
+.face-detail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.android-crown {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.android-mouth {
+  fill: none;
+  stroke: #735867;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.robot.level5 .joint,
+.robot.level6 .joint,
+.robot.level7 .joint,
+.robot.level8 .joint,
+.robot.level9 .joint {
+  stroke-width: 6;
+  stroke: var(--accent);
+}
+.robot.level7 .metal,
+.robot.level8 .metal,
+.robot.level9 .metal {
+  stroke: #9eb4c8;
+  stroke-width: 2;
+}
+.robot.level8 .core,
+.robot.level9 .core {
+  filter: drop-shadow(0 0 12px var(--accent));
+}
+.robot.level9 .evolution-armor {
+  fill: #f2eee5;
+  stroke: #b08d37;
+}
+.preview-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #64748b;
+}
+.evolution-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  background: #030b15;
+  overflow: hidden;
+}
+.evolution-intro .evolution-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.intro {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sheet :is(.primary, .textbutton, .options > button, .close) {
+  border: 1px solid #a5eaffbd;
+  box-shadow:
+    inset 0 1px 0 #ffffff9c,
+    0 4px 12px #16384c2b;
+  backdrop-filter: blur(13px);
+  transition: box-shadow 0.2s;
+}
+.sheet :is(.primary, .textbutton, .options > button, .close):hover {
+  box-shadow:
+    inset 0 1px 0 #ffffffc7,
+    0 0 18px #47c9fb99;
+}
+.sheet .options > button {
+  background: linear-gradient(120deg, #103855d9, #22506da8 60%, #10334fd9);
+  color: white;
+}
