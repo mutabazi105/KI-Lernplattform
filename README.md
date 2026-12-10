@@ -221,4 +221,4 @@ Das Projekt wurde mit Scrum umgesetzt. Die Aufgabenverteilung erfolgte über ein
 | ✅     | Quiz-Abgabe und Auswertung           |
 | ✅     | Quiz-Historie                        |
 | ✅     | KI-Feedback integriert               |
-| 🟡     | Abschlusspräsentation und Projektdemonstration vorbereiten |
+| ✅     | Abschlusspräsentation und Projektdemonstration vorbereiten |
